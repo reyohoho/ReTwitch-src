@@ -3,6 +3,9 @@ package tv.retwitch.mod;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.os.Build;
+
+import java.util.ArrayList;
 
 /**
  * The launcher icon. {@code DarkIconPatch} moves the launcher entry onto one activity-alias per icon
@@ -36,12 +39,39 @@ final class AppIcon {
         return 0;
     }
 
-    static void set(Context context, int index) {
-        PackageManager pm = context.getPackageManager();
+    static String backup(Context context) {
+        return ALIASES[current(context)];
+    }
+
+    static boolean restore(Context context, Object alias) {
         for (int i = 0; i < ALIASES.length; i++) {
-            pm.setComponentEnabledSetting(new ComponentName(context, ALIASES[i]),
-                    i == index ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                            : PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+            if (ALIASES[i].equals(alias)) {
+                set(context, i);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static void set(Context context, int index) {
+        if (index < 0 || index >= ALIASES.length || index == current(context)) return;
+        PackageManager pm = context.getPackageManager();
+        if (Build.VERSION.SDK_INT >= 33) {
+            ArrayList<PackageManager.ComponentEnabledSetting> changes = new ArrayList<>();
+            for (int i = 0; i < ALIASES.length; i++) {
+                changes.add(new PackageManager.ComponentEnabledSetting(new ComponentName(context, ALIASES[i]),
+                        i == index ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                        PackageManager.DONT_KILL_APP));
+            }
+            pm.setComponentEnabledSettings(changes);
+        } else {
+            // Keep a launcher entry throughout the switch on versions without the atomic batch API.
+            pm.setComponentEnabledSetting(new ComponentName(context, ALIASES[index]),
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+            for (int i = 0; i < ALIASES.length; i++) {
+                if (i != index) pm.setComponentEnabledSetting(new ComponentName(context, ALIASES[i]),
+                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+            }
         }
     }
 }

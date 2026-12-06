@@ -103,6 +103,29 @@ public final class ChatCopySend {
         }
     }
 
+    /** The row's (Context) -> String method returns the same message body its Copy action uses. */
+    static void paste(Context context, Object row) throws ReflectiveOperationException {
+        Activity activity = activity(context);
+        if (activity == null) return;
+        View field = shown(activity.getWindow().getDecorView(), UiHider.id(context, "message_input"));
+        if (!(field instanceof android.widget.EditText) || !field.isEnabled()) return;
+        android.widget.EditText input = (android.widget.EditText) field;
+        if (input.getKeyListener() == null) return;
+        for (java.lang.reflect.Method method : row.getClass().getDeclaredMethods()) {
+            Class<?>[] params = method.getParameterTypes();
+            if (method.getReturnType() == String.class && params.length == 1 && params[0] == Context.class) {
+                method.setAccessible(true);
+                String body = DeletedMessagesHook.copyText((String) method.invoke(row, context));
+                if (body == null || body.isEmpty()) return;
+                int length = input.length();
+                int start = input.getSelectionStart(), end = input.getSelectionEnd();
+                if (start < 0 || end < 0) start = end = length;
+                input.getText().replace(Math.min(start, end), Math.max(start, end), body);
+                return;
+            }
+        }
+    }
+
     /**
      * Puts {@code text} into the visible chat input and taps its send button.
      * shortcut: a draft in the input is replaced; keep it if testers mind.

@@ -9,6 +9,14 @@ import java.util.Set;
 public final class SettingsBackupSelfCheck {
 
     public static void main(String[] args) {
+        // A backup may explicitly select the system language or contain regional per-app locales.
+        assert TwitchLanguage.validTags("") && TwitchLanguage.validTags("en-GB,fr");
+        assert !TwitchLanguage.validTags(null) && !TwitchLanguage.validTags(7);
+        assert !TwitchLanguage.validTags("fr,") && !TwitchLanguage.validTags("not a locale");
+        assert !TwitchLanguage.validTags("zz");
+        assert TwitchLanguage.choiceIndex("en-US") == TwitchLanguage.choiceIndex("en");
+        assert TwitchLanguage.choiceIndex("es-MX") != TwitchLanguage.choiceIndex("es-ES");
+
         // Only our files, never the launch counter or other apps' prefs.
         assert SettingsBackup.fileAllowed("retwitch_toggles");
         assert SettingsBackup.fileAllowed("retwitch_emote_settings");

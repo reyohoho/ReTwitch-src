@@ -158,12 +158,12 @@ val retwitchSystemPalettePatch = bytecodePatch(
                 // Keep all branches in Java: long label-bearing smali snippets can be relocated incorrectly.
                 val remap = fields.joinToString("\n") { field ->
                     "iget-wide v2, v0, $field\n" +
-                        "invoke-static/range {v1 .. v3}, $SYSTEM_PALETTE->composeColor(ZJ)J\n" +
+                        "invoke-static/range {v1 .. v3}, $SYSTEM_PALETTE->composeColor(IJ)J\n" +
                         "move-result-wide v2\niput-wide v2, v0, $field"
                 }
                 ctor.addInstructions(ctor.instructions.count() - 1, """
                     iget-wide v1, v0, ${fields.first()}
-                    invoke-static/range {v1 .. v2}, $SYSTEM_PALETTE->composeTheme(J)Z
+                    invoke-static/range {v1 .. v2}, $SYSTEM_PALETTE->composeTheme(J)I
                     move-result v1
                     $remap
                 """.trimIndent())

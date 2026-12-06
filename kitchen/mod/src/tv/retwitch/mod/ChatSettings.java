@@ -345,6 +345,23 @@ public final class ChatSettings {
     static final int MIN_FONT_SCALE = 50;
     static final int MAX_FONT_SCALE = 300;
 
+    public static int gifPixels(int nativePx, int percent) {
+        return nativePx <= 0 ? nativePx : Math.max(1, Math.round(nativePx * (Math.max(10, Math.min(100, percent)) / 100f)));
+    }
+
+    public static int getGifScale() {
+        Context c = AppContext.get();
+        try {
+            return c == null ? 100 : Math.max(10, Math.min(100, prefs(c).getInt("gif_scale", 100)));
+        } catch (ClassCastException invalidImport) {
+            return 100;
+        }
+    }
+
+    static void setGifScale(Context c, int percent) {
+        prefs(c).edit().putInt("gif_scale", Math.max(10, Math.min(100, percent))).apply();
+    }
+
     private static boolean getBool(String key, boolean fallback) {
         Context context = AppContext.get();
         if (context == null) {

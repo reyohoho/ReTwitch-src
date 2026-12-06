@@ -1,5 +1,10 @@
 package tv.retwitch.patches
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
+import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
@@ -47,6 +52,48 @@ val retwitchClipExitPatch = bytecodePatch(
                 invoke-static {p0, v0}, Ltv/retwitch/mod/ClipExit;->onDestroyView(Ljava/lang/Object;Ljava/lang/Object;)V
             """.trimIndent(), ExternalLabel("rt_clip_exit_done", close.getInstruction(0)))
             println("[ReTwitch] clip viewer exit: ${presenter.type} -> ${player.type}")
+            try {
+                // A pager preloads adjacent clips. Resolve the specific page's IVS instance only when HD is tapped.
+                val pause = mutableClassDefBy(base).methods.single { it.name == "pause" && it.parameterTypes.isEmpty() }
+                val body = pause.instructions.toList()
+                val nativePause = body.indices.single { i -> i > 0 && body[i].opcode == Opcode.INVOKE_INTERFACE &&
+                        (body[i] as ReferenceInstruction).reference.let { it is MethodReference && it.name == "pause" } &&
+                        body[i - 1].opcode == Opcode.IGET_OBJECT }
+                val engine = (body[nativePause - 1] as ReferenceInstruction).reference as FieldReference
+                val wrappers = mutableListOf<String>()
+                classDefForEach { cls ->
+                    if (engine.type in cls.interfaces && cls.fields.count { it.type == "Lcom/amazonaws/ivs/player/MediaPlayer;" } == 1 &&
+                            cls.methods.any { m -> m.implementation?.instructions?.any {
+                                ((it as? ReferenceInstruction)?.reference as? MethodReference)?.name == "loadClipManifest"
+                            } == true }) wrappers += cls.type
+                }
+                val wrapper = mutableClassDefBy(wrappers.single())
+                val ivs = wrapper.fields.single { it.type == "Lcom/amazonaws/ivs/player/MediaPlayer;" }
+                val bind = fragment.methods.single { it.name == "onViewCreated" &&
+                        it.parameterTypes.map(CharSequence::toString) == listOf("Landroid/view/View;", "Landroid/os/Bundle;") }
+                val bridge = ImmutableMethod(fragment.type, "retwitchClipPlayer", emptyList(), "Ljava/lang/Object;",
+                    AccessFlags.PUBLIC.value or AccessFlags.SYNTHETIC.value, null, null, MutableMethodImplementation(3)).toMutable()
+                bridge.addInstructions(0, """
+                    iget-object v0, p0, $presenter
+                    if-eqz v0, :no_player
+                    iget-object v0, v0, $player
+                    if-eqz v0, :no_player
+                    iget-object v0, v0, $engine
+                    instance-of v1, v0, ${wrapper.type}
+                    if-eqz v1, :no_player
+                    check-cast v0, ${wrapper.type}
+                    iget-object v0, v0, $ivs
+                    return-object v0
+                    :no_player
+                    const/4 v0, 0x0
+                    return-object v0
+                """.trimIndent())
+                fragment.methods.add(bridge)
+                bind.addInstructions(0, "invoke-static/range {p0 .. p1}, Ltv/retwitch/mod/ClipPlaybackQuality;->bind(Ljava/lang/Object;Landroid/view/View;)V")
+                println("[ReTwitch] clip quality: bound to each viewer page")
+            } catch (e: Exception) {
+                println("[ReTwitch] clip page quality selector skipped: $e")
+            }
         } catch (e: Exception) {
             println("[ReTwitch] clip viewer exit skipped: $e")
         }

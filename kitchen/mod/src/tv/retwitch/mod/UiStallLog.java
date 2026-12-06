@@ -1,6 +1,7 @@
 package tv.retwitch.mod;
 
 import android.content.Context;
+import android.media.AudioManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -12,6 +13,7 @@ import java.io.Writer;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -38,6 +40,8 @@ public final class UiStallLog {
     private static final long REPORT_MS = 5000;
     private static final int STACK_DEPTH = 8;
 
+    // Drained by the watchdog so player callbacks never write to Downloads on the UI thread.
+    private static final ArrayDeque<String> PLAYER_EVENTS = new ArrayDeque<>();
     private static volatile Writer writer;
     private static volatile String fileName;
     /** Hook name -> {calls, nanos}. */
@@ -64,6 +68,7 @@ public final class UiStallLog {
         if (!on) {
             String name = fileName;
             Writer current = writer;
+            flushPlayerEvents();
             writer = null;
             fileName = null;
             if (current != null) {
@@ -91,6 +96,40 @@ public final class UiStallLog {
             CrashReporter.report(TAG, "could not create the log file", t);
         }
         return fileName;
+    }
+
+    /** Injected into IVS pause() before it hands the request to its Handler. */
+    public static void playerPause(Object player) {
+        playerEvent(player, null);
+    }
+
+    /** The caller, stream volume and player instance distinguish a user tap, another player and theatre teardown. */
+    static void playerEvent(Object player, Object state) {
+        Writer log = writer;
+        if (log == null || player == null) return;
+        try {
+            Context context = AppContext.get();
+            AudioManager audio = context == null ? null : context.getSystemService(AudioManager.class);
+            String event = state != null ? String.valueOf(state) : "pause requested: " + signature(new Throwable().getStackTrace());
+            String line = SystemClock.elapsedRealtime() + "ms IVS " + Integer.toHexString(System.identityHashCode(player))
+                    + " theatre=" + PlayerHook.theatreOpen() + " audible=" + PlayerHook.isAudible(player)
+                    + " volume=" + (audio == null ? "?" : audio.getStreamVolume(AudioManager.STREAM_MUSIC))
+                    + " " + event;
+            synchronized (UiStallLog.class) {
+                if (writer != log) return;
+                if (PLAYER_EVENTS.size() == 32) PLAYER_EVENTS.removeFirst();
+                PLAYER_EVENTS.addLast(line);
+            }
+        } catch (Throwable t) {
+            CrashReporter.report(TAG, "player event diagnostics", t);
+        }
+    }
+
+    private static synchronized void flushPlayerEvents() {
+        if (!PLAYER_EVENTS.isEmpty()) {
+            write(String.join("\n", PLAYER_EVENTS));
+            PLAYER_EVENTS.clear();
+        }
     }
 
     /** Start of a measured hook; 0 (free) while logging is off. */
@@ -192,6 +231,7 @@ public final class UiStallLog {
     }
 
     private static void report(long windowMs) {
+        flushPlayerEvents();
         StringBuilder line = new StringBuilder();
         synchronized (HOOKS) {
             line.append("ui ").append(windowMs / 1000).append("s: frames=").append(frames)

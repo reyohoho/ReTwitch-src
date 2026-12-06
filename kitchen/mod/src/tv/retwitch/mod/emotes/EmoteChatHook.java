@@ -794,18 +794,21 @@ public final class EmoteChatHook {
      * {@code image} is the image type enum (31.9.0) or the chat image drawable holding it (32.0.0).
      */
     public static int imageSizePx(int px, Object image) {
-        Object type;
         try {
-            type = image instanceof Enum || !(image instanceof Drawable) ? image : typeOf((Drawable) image);
+            Object type = image instanceof Drawable ? typeOf((Drawable) image) : image;
+            if (!(type instanceof Enum)) return px;
+            String name = ((Enum<?>) type).name();
+            if (("Gif".equals(name) || "AnimatedGif".equals(name)) && px > 0) {
+                return ChatSettings.gifPixels(px, ChatSettings.getGifScale());
+            }
+            if (!"Badge".equals(name)) return px;
+            int size = Math.round(px * ChatSettings.getFontScale() / 100f);
+            badgeSize = size;
+            return size;
         } catch (Throwable t) {
+            CrashReporter.report(TAG, "chat image size", t);
             return px;
         }
-        if (!(type instanceof Enum) || !"Badge".equals(((Enum<?>) type).name())) {
-            return px;
-        }
-        int size = Math.round(px * ChatSettings.getFontScale() / 100f);
-        badgeSize = size;
-        return size;
     }
 
     /** The badge size cap last handed to Twitch: smaller badge images stay smaller, the box keeps it. */

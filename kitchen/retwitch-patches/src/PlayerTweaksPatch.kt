@@ -56,6 +56,11 @@ val retwitchPlayerTweaksPatch = bytecodePatch(
             "invoke-static {p0, v$stateReg}, Ltv/retwitch/mod/PlayerHook;->onStateChanged(Ljava/lang/Object;Ljava/lang/Object;)V",
         )
 
+        // A Samsung volume change sometimes pauses playback (#157); log the caller only when the UI log is on.
+        val pause = core.methods.singleOrNull { it.name == "pause" && it.parameterTypes.isEmpty() && it.returnType == "V" }
+        if (pause?.implementation != null) {
+            pause.addInstructions(0, "invoke-static/range {p0 .. p0}, Ltv/retwitch/mod/UiStallLog;->playerPause(Ljava/lang/Object;)V")
+        }
         // Default quality: Twitch re-enables auto quality after load on its own
         // schedule; PlayerHook may apply the default instead (true = skip).
         // Both public overloads, (Z)V and (ZZ)V; v0 is a free local at entry.

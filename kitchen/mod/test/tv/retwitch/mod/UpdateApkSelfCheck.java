@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static tv.retwitch.mod.UpdateApk.Source.GITHUB;
 import static tv.retwitch.mod.UpdateApk.Source.YANDEX;
 
-/** javac -d /tmp/rt-tests kitchen/mod/{src/tv/retwitch/mod/UpdateApk,test/tv/retwitch/mod/UpdateApkSelfCheck}.java
+/** javac -d /tmp/rt-tests kitchen/mod/{src/tv/retwitch/mod/{UpdateApk,UpdateCheckSource},test/tv/retwitch/mod/UpdateApkSelfCheck}.java
  *  java -ea -cp /tmp/rt-tests tv.retwitch.mod.UpdateApkSelfCheck */
 public final class UpdateApkSelfCheck {
     private static final byte[] APK = {1, 2, 3, 4, 5, 6};
@@ -53,6 +53,13 @@ public final class UpdateApkSelfCheck {
     }
 
     public static void main(String[] args) throws Exception {
+        assert UpdateCheckSource.STARTUP.offersDialog(true, false);
+        assert !UpdateCheckSource.STARTUP.offersDialog(false, false);
+        assert !UpdateCheckSource.STARTUP.offersDialog(true, true);
+        assert !UpdateCheckSource.BACKGROUND.offersDialog(true, false);
+        assert !UpdateCheckSource.MANUAL.offersDialog(true, false);
+        assert !UpdateCheckSource.STARTUP.notifiesAvailable(false) && UpdateCheckSource.BACKGROUND.notifiesAvailable(true);
+        assert !UpdateCheckSource.MANUAL.notifiesAvailable(true);
         File f = File.createTempFile("retwitch-update-", ".apk");
         try {
             for (UpdateApk.Source first : UpdateApk.Source.values()) {

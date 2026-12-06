@@ -425,8 +425,12 @@ public final class Toggles {
 
     public static final Toggle HIDE_HYPE_TRAIN = new Toggle("hide_hype_train", "Hype Train", "Hype Train", false)
             .look(SettingsPreview.BANNERS, SettingsPreview.B_HYPE);
-    public static final Toggle HIDE_PREDICTIONS = new Toggle("hide_predictions", "Прогнозы и опросы", "Predictions and polls", false)
-            .look(SettingsPreview.BANNERS, SettingsPreview.B_POLL);
+    public static final Toggle HIDE_PREDICTIONS = new Toggle("hide_prediction_banner", "Прогнозы", "Predictions", false)
+            .about("Скрыть баннеры прогнозов над чатом", "Hide prediction banners above chat")
+            .look(SettingsPreview.BANNERS, SettingsPreview.B_POLL).asNew("0.5.52-beta");
+    public static final Toggle HIDE_POLLS = new Toggle("hide_poll_banner", "Опросы", "Polls", false)
+            .about("Скрыть баннеры голосований над чатом", "Hide poll banners above chat")
+            .compare("Над чатом виден опрос", "Баннер опроса скрыт", "Poll above chat", "Poll banner hidden").asNew("0.5.52-beta");
     public static final Toggle HIDE_RAID_BANNER = new Toggle("hide_raid_banner", "Рейды", "Raids", false)
             .look(SettingsPreview.BANNERS, SettingsPreview.B_RAID);
     public static final Toggle HIDE_SHOUTOUT = new Toggle("hide_shoutout", "Shoutout", "Shoutouts", false)
@@ -537,8 +541,8 @@ public final class Toggles {
                     "No ✕")
             .asNew("0.5.38-beta");
     public static final Toggle HIDE_MINI_EXPAND = new Toggle("hide_mini_expand", "Развернуть", "Expand",  false)
-            .about("Стрелки в углу мини-плеера. Развернуть можно и нажатием на видео",
-                    "The arrows in the mini player's corner. A tap on the video still expands it")
+            .about("Скрыть стрелки в углу мини-плеера. Чтобы развернуть его, нажмите сбоку от паузы",
+                    "Hide the arrows in the mini player's corner. Tap beside the pause button to expand it")
             .compare("После нажатия на мини-плеер в углу кнопка «развернуть»", "Без кнопки",
                     "A tap on the mini player shows the expand button in its corner", "No button")
             .asNew("0.5.38-beta");
@@ -605,6 +609,11 @@ public final class Toggles {
             .about("Убрать троеточие под обложками записей", "Hide the three dots below video thumbnails")
             .compare("Меню рядом с названием", "Название без меню", "Menu beside the title", "Title without the menu")
             .asNew("0.5.42-beta");
+    public static final Toggle BLACK_BACKGROUND = new Toggle("black_background", "Чёрный фон в тёмной теме", "Pitch black background in dark mode", true)
+            .about("Чисто чёрный фон Twitch и ReTwitch, включая тему Material You",
+                    "Use a pitch black background in Twitch and ReTwitch, including with Material You")
+            .compare("Тёмно-серый фон", "Чёрный фон", "Dark grey background", "Black background")
+            .note("Для Android 11 и новее", "Android 11 or later").asNew("0.5.52-beta");
     public static final Toggle SYSTEM_PALETTE = new Toggle("settings_system_palette", "Тема Material You", "Material You theme", true)
             .about("Цвета обоев или выбранная палитра для Twitch и ReTwitch", "Choose wallpaper colours or a palette for Twitch and ReTwitch")
             .compare("Фиолетовые переключатели", "Переключатели в цвет палитры", "Purple switches", "Switches match your palette")
@@ -656,6 +665,10 @@ public final class Toggles {
             .look(SettingsPreview.HOME, SettingsPreview.H_BROWSE);
     public static final Toggle HIDE_TAB_CREATE = new Toggle("hide_tab_create", "Кнопка «Создать» (+)", "Create (+) button", true)
             .look(SettingsPreview.HOME, SettingsPreview.H_CREATE);
+    public static final Toggle HOME_LONG_PRESS_SETTINGS = new Toggle("home_long_press_settings", "Настройки долгим нажатием на «Главную»", "Long-press Home for mod settings", true)
+            .about("Открывать настройки мода долгим нажатием на вкладку «Главная»", "Open mod settings by holding the Home tab")
+            .compare("Вход в настройки мода через профиль", "Долгое нажатие на «Главную» открывает настройки",
+                    "Open mod settings through your profile", "Hold Home to open mod settings").asNew("0.5.52-beta");
     public static final Toggle HIDE_TAB_PROFILE = new Toggle("hide_tab_profile", "Вкладка «Профиль»", "Profile tab", true)
             .about("Настройки мода тогда открываются долгим нажатием на «Главную»",
                     "Mod settings then open with a long press on Home")
@@ -900,8 +913,8 @@ public final class Toggles {
             .asNew("0.5.7-beta");
     public static final Toggle UPDATE_CHECK = new Toggle("update_check",
             "Проверять обновления", "Check for updates", false, true)
-            .about("Искать новую версию при запуске приложения",
-                    "Look for a new version when the app starts")
+            .about("Искать обновления при запуске. Если фоновая загрузка выключена, появится окно с новой версией",
+                    "Check at startup. When background downloads are off, show a dialog if an update is available")
             .asNew("0.5.1-beta");
     /** A notification about a new version while the app is closed (UpdateCheckReceiver, twice a day). */
     public static final Toggle UPDATE_NOTIFY = new Toggle("update_notify",
@@ -928,6 +941,10 @@ public final class Toggles {
     public static final Toggle HIDE_ONE_CHAT_INPUT = new Toggle("hide_one_chat_input", "Поле ввода в чате поверх видео", "Input in the chat over the video", false)
             .look(SettingsPreview.INPUT, SettingsPreview.I_OVERLAY);
     /** Issue #17: chat_restrictions_container above the input, one bar for every chat mode. */
+    public static final Toggle CHAT_MODE_INDICATOR = new Toggle("chat_mode_indicator", "Значок режима в поле ввода", "Chat mode icon in the input", false)
+            .about("Нажмите значок, чтобы увидеть действующий режим чата", "Tap the icon to see the active chat mode")
+            .compare("Полоса режима скрыта", "В поле ввода виден значок информации",
+                    "Chat mode bar hidden", "Information icon in the input").asNew("0.5.52-beta");
     public static final Toggle HIDE_CHAT_RESTRICTIONS = new Toggle("hide_chat_restrictions", "Режим чата над полем", "Chat mode above the input", false)
             .about("Полоса «Медленный режим», «Чат только для фолловеров» и подобные",
                     "The Slow Mode, Follower Only Chat and similar bar")
@@ -1041,6 +1058,11 @@ public final class Toggles {
             .note("Стрим без звука держит экран, как в Twitch.", "A muted stream keeps the screen on, as in Twitch.")
             .asNew("0.5.38-beta");
     /** Overlays over the player go transparent in picture-in-picture (PipOverlays). */
+    public static final Toggle PIP_PLAYBACK_STATE = new Toggle("fix_pip_playback_state", "Кнопка воспроизведения в PiP", "PiP playback button", false, true)
+            .about("Обновлять кнопку в маленьком окне, когда звук забирает другое приложение",
+                    "Update the button in the small window when another app takes audio focus")
+            .compare("На паузе всё ещё видна кнопка паузы", "На паузе видна кнопка воспроизведения",
+                    "Pause still shows after playback pauses", "Play shows after playback pauses").asNew("0.5.52-beta");
     public static final Toggle PIP_CLEAN_VIDEO = new Toggle("pip_clean_video",
             "Только видео в окне PiP", "Only the video in picture-in-picture", false, true)
             .about("Уведомления о серии просмотров и другие плашки не закрывают маленькое окно",
@@ -1103,8 +1125,8 @@ public final class Toggles {
                     "For reports of vanished messages. A file in Downloads")
             .asNew("0.4.7-alpha");
     public static final Toggle UI_STALL_LOG = new Toggle("ui_stall_log", "Лог подвисаний", "UI stall log", false)
-            .about("Для отчёта о тормозах. Файл в Загрузках",
-                    "For lag reports. A file in Downloads");
+            .about("Для отчёта о подвисаниях и паузах плеера. Файл в Загрузках",
+                    "For lag and player pause reports. A file in Downloads");
 
     /** Bug fix: a re-signed app fails Play Integrity, and Twitch then refuses login (FixLoginPatch). */
     public static final Toggle FIX_LOGIN = new Toggle("fix_login", "Вход с изменённым приложением", "Signing in on a modified app", true, true)
@@ -1328,6 +1350,10 @@ public final class Toggles {
             .note("Открывается ветка самого Twitch, та же, что по долгому нажатию > «Ответить». В горизонтальном режиме ответ - плашка с ником внутри сообщения, нажимать на неё. В оверлее чата не работает",
                     "It opens Twitch's own thread, the same as a long press > Reply. In landscape a reply is a pill with the name inside the message: tap it. Doesn't work in the chat overlay")
             .asNew("0.5.22-beta");
+    public static final Toggle SWIPE_PASTE = new Toggle("swipe_paste", "Вставить свайпом вправо", "Swipe right to paste", false)
+            .about("Вставить текст сообщения в поле чата", "Paste the message text into the chat input")
+            .compare("Копирование через меню сообщения", "Свайп вправо вставляет текст для отправки",
+                    "Copy from the message menu", "Swipe right to insert the text before sending").asNew("0.5.52-beta");
     public static final Toggle SWIPE_REPLY = new Toggle("swipe_reply", "Ответ свайпом", "Swipe to reply", false)
             .about("Смахните сообщение влево, чтобы ответить на него",
                     "Swipe a message left to reply to it")
@@ -1348,6 +1374,10 @@ public final class Toggles {
             .note("Имя канала уходит стороннему сервису recent-messages.robotty.de (через прокси эмоутов RTE, если он включён), когда вы открываете чат или карточку зрителя. Если сервис не ответил за 4 секунды, остаётся история Twitch",
                     "The channel's name goes to the third-party service recent-messages.robotty.de (through the RTE emote proxy when it's on) when you open a chat or a viewer card. If it doesn't answer within 4 seconds, Twitch's history stays")
             .asNew("0.5.22-beta");
+    public static final Toggle COMPACT_CHAT_ROWS = new Toggle("compact_chat_rows", "Убрать интервалы между сообщениями", "Remove gaps between messages", false)
+            .about("Убрать вертикальные отступы обычных сообщений чата", "Remove the vertical padding of regular chat messages")
+            .compare("Между сообщениями есть промежутки", "Сообщения прилегают друг к другу",
+                    "Space between messages", "Messages next to each other").asNew("0.5.52-beta");
     public static final Toggle CHAT_ALTERNATING = new Toggle("chat_alternating", "Чередование строк", "Alternating rows", false)
             .about("Строки через одну темнее",
                     "Every other row is darker")
@@ -1424,7 +1454,7 @@ public final class Toggles {
 
     /** Banners above chat. */
     static final Toggle[] BANNERS = {
-            HIDE_HYPE_TRAIN, HIDE_PREDICTIONS, HIDE_RAID_BANNER, HIDE_SHOUTOUT, HIDE_DROPS_BANNER, HIDE_SHARED_CHAT,
+            HIDE_HYPE_TRAIN, HIDE_PREDICTIONS, HIDE_POLLS, HIDE_RAID_BANNER, HIDE_SHOUTOUT, HIDE_DROPS_BANNER, HIDE_SHARED_CHAT,
             HIDE_GIFT_BANNERS,
     };
 
@@ -1448,6 +1478,17 @@ public final class Toggles {
             POINTS_BALANCE_LANDSCAPE, POINTS_BALANCE_UNDER_ICON, LATENCY_HINT,
     };
 
+    public static final Toggle CHANNEL_DROPS = new Toggle("channel_drops", "Drops канала", "Channel Drops", false)
+            .about("Показать награды канала и свой прогресс в настройках чата Twitch", "Show channel rewards and your progress in Twitch chat settings")
+            .compare("В настройках чата нет списка наград", "Награды и прогресс просмотра", "No rewards list in chat settings", "Rewards and watch progress")
+            .asNew("0.5.52-beta");
+    public static final Toggle CLIP_QUALITY = new Toggle("clip_playback_quality", "Качество клипа", "Clip quality", false)
+            .about("Кнопка HD в плеере клипов позволяет выбрать разрешение и запоминает его для следующих клипов",
+                    "Tap HD in the clip player to choose a resolution and remember it for the next clips")
+            .compare("Качество выбирает Twitch", "Вы выбираете качество клипа", "Twitch picks the quality", "You choose the clip quality")
+            .note("После включения откройте клип заново, чтобы увидеть все доступные разрешения",
+                    "Reopen the clip after enabling this option to see all available resolutions")
+            .asNew("0.5.52-beta");
     public static final Toggle STOP_CLOSED_CLIP = new Toggle("fix_stop_closed_clip", "Останавливать закрытый клип", "Stop a closed clip", false, true)
             .about("Остановить звук клипа при выходе из его плеера", "Stop clip audio when you leave its player")
             .compare("Два клипа могут звучать одновременно", "Слышен только открытый клип",
@@ -1481,7 +1522,7 @@ public final class Toggles {
 
     /** Bug fixes (on by default), on their own page so they aren't switched off by accident. */
     static final Toggle[] FIXES = {NO_MANIFEST_CACHE, FRESH_RN_PREVIEWS, FEED_TAB_INDICATOR, ALL_FOLLOWED_CATEGORIES, LANDSCAPE_INPUT_VISIBLE, IDLE_INPUT_CURSOR,
-            GLOBAL_BADGES_NOW, BADGES_ON_BASELINE, LAYOUT_PICKER_ICONS, AUDIO_ONLY_UNMUTE, FOLLOWING_CATEGORY_TAP, NOTIFICATION_SEEK, SCREEN_OFF_PAUSED, NO_COPY_TOAST, PIP_CLEAN_VIDEO, CHAT_LINK_PIP, STOP_CLOSED_CLIP, VOD_CHAT_EMOTES, VAFT_LOW_LATENCY, PICKER_OUTSIDE_TAP, FIX_LOGIN};
+            GLOBAL_BADGES_NOW, BADGES_ON_BASELINE, LAYOUT_PICKER_ICONS, AUDIO_ONLY_UNMUTE, FOLLOWING_CATEGORY_TAP, NOTIFICATION_SEEK, SCREEN_OFF_PAUSED, NO_COPY_TOAST, PIP_CLEAN_VIDEO, PIP_PLAYBACK_STATE, CHAT_LINK_PIP, STOP_CLOSED_CLIP, VOD_CHAT_EMOTES, VAFT_LOW_LATENCY, PICKER_OUTSIDE_TAP, FIX_LOGIN};
 
     private Toggles() {
     }
@@ -1489,7 +1530,11 @@ public final class Toggles {
     public static boolean on(Toggle toggle) {
         try {
             Context context = AppContext.get();
-            return context != null && prefs(context).getBoolean(toggle.key, toggle.defaultOn);
+            if (context == null) return false;
+            SharedPreferences p = prefs(context);
+            if ((toggle == HIDE_PREDICTIONS || toggle == HIDE_POLLS) && !p.contains(toggle.key))
+                return p.getBoolean("hide_predictions", false);
+            return p.getBoolean(toggle.key, toggle.defaultOn);
         } catch (Throwable t) {
             return false;
         }

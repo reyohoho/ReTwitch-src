@@ -63,6 +63,7 @@ public final class ChatFilters {
             if (kind.equals("SystemMessage") && Toggles.on(Toggles.HIDE_SERVICE_MESSAGES) && isConnectionStatus(event)) {
                 return null;
             }
+            if (kind.equals("CommunityShoutoutNotice") && Toggles.on(Toggles.HIDE_SHOUTOUT)) return null;
             if (Toggles.on(Toggles.HIDE_ANNOUNCEMENTS) && kind.equals("AnnouncementNotice")) {
                 return null;
             }
@@ -170,7 +171,8 @@ public final class ChatFilters {
                 return false;
             }
             boolean block = (id.startsWith("hype_train") && Toggles.on(Toggles.HIDE_HYPE_TRAIN))
-                    || ((id.equals("prediction") || id.equals("polls")) && Toggles.on(Toggles.HIDE_PREDICTIONS))
+                    || (id.equals("prediction") && Toggles.on(Toggles.HIDE_PREDICTIONS))
+                    || (id.equals("polls") && Toggles.on(Toggles.HIDE_POLLS))
                     || (id.equals("raid") && Toggles.on(Toggles.HIDE_RAID_BANNER))
                     || (id.equals("shoutout") && Toggles.on(Toggles.HIDE_SHOUTOUT))
                     || (id.endsWith("drops") && Toggles.on(Toggles.HIDE_DROPS_BANNER))
@@ -202,7 +204,8 @@ public final class ChatFilters {
                     || id.startsWith("Shoutout_") && Toggles.on(Toggles.HIDE_SHOUTOUT)
                     || (id.startsWith("SharedChat_") || id.startsWith("RequestToJoin_")) && Toggles.on(Toggles.HIDE_SHARED_CHAT)
                     || id.startsWith("Raid_") && Toggles.on(Toggles.HIDE_RAID_BANNER)
-                    || (id.startsWith("Poll") || id.startsWith("Prediction")) && Toggles.on(Toggles.HIDE_PREDICTIONS)
+                    || id.startsWith("Prediction") && Toggles.on(Toggles.HIDE_PREDICTIONS)
+                    || id.startsWith("Poll") && Toggles.on(Toggles.HIDE_POLLS)
                     || id.startsWith("MassGift_") && Toggles.on(Toggles.HIDE_GIFT_BANNERS))) {
                 Log.d(TAG, "vertical highlight hidden: " + id);
                 return java.util.Collections.singleton(id);

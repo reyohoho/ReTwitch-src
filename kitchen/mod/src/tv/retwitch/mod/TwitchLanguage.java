@@ -17,7 +17,7 @@ public final class TwitchLanguage {
     private static final String[] TAGS = {"", "en", "ar", "bg", "cs", "da", "de", "el", "es-ES", "es-MX", "es-US",
             "fi", "fr", "hu", "it", "ja", "ko", "nb", "nl", "pl", "pt", "pt-BR", "ro", "ru", "sk", "sv", "th",
             "tr", "uk", "vi", "zh", "zh-HK", "zh-TW"};
-    private static final String KEY = "twitch_language";
+    static final String KEY = "twitch_language";
     private static volatile Locale systemLocale;
 
     private TwitchLanguage() { }
@@ -26,30 +26,67 @@ public final class TwitchLanguage {
         return c.getSharedPreferences(TranslationFiles.PREFS, Context.MODE_PRIVATE).getString(KEY, "");
     }
 
+    static String selected(Context c) {
+        return Build.VERSION.SDK_INT >= 33 ? c.getSystemService(LocaleManager.class).getApplicationLocales().toLanguageTags()
+                : legacyTag(c);
+    }
+
+    static boolean validTags(Object saved) {
+        if (!(saved instanceof String)) return false;
+        String tags = (String) saved;
+        if (!tags.isEmpty()) {
+            for (String tag : tags.split(",", -1)) {
+                // Android's per-app language list can contain regional variants of our supported languages.
+                try {
+                    if (choiceIndex(new Locale.Builder().setLanguageTag(tag).build().toLanguageTag()) == 0) return false;
+                } catch (java.util.IllformedLocaleException e) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    static boolean restore(Context c, Object saved) {
+        if (!validTags(saved)) return false;
+        String tags = (String) saved;
+        if (Build.VERSION.SDK_INT >= 33) {
+            LocaleManager manager = c.getSystemService(LocaleManager.class);
+            LocaleList locales = LocaleList.forLanguageTags(tags);
+            if (!manager.getApplicationLocales().equals(locales)) manager.setApplicationLocales(locales);
+            c.getSharedPreferences(TranslationFiles.PREFS, Context.MODE_PRIVATE).edit().remove(KEY).commit();
+        } else {
+            c.getSharedPreferences(TranslationFiles.PREFS, Context.MODE_PRIVATE).edit().putString(KEY, tags).commit();
+        }
+        return true;
+    }
+
+    static int choiceIndex(String tag) {
+        if (tag.isEmpty()) return 0;
+        String language = Locale.forLanguageTag(tag).getLanguage();
+        int fallback = 0;
+        for (int i = 1; i < TAGS.length; i++) {
+            if (TAGS[i].equalsIgnoreCase(tag)) return i;
+            if (fallback == 0 && language.equals(Locale.forLanguageTag(TAGS[i]).getLanguage())) fallback = i;
+        }
+        return fallback;
+    }
+
     static void setting(SettingsScreen s) {
         Context c = s.context;
-        LocaleList selected = Build.VERSION.SDK_INT >= 33 ? c.getSystemService(LocaleManager.class).getApplicationLocales()
-                : LocaleList.forLanguageTags(legacyTag(c));
+        LocaleList selected = LocaleList.forLanguageTags(selected(c));
         String current = selected.isEmpty() ? "" : selected.get(0).toLanguageTag();
         String[] labels = new String[TAGS.length];
-        int index = 0;
+        int index = choiceIndex(current);
         for (int i = 0; i < TAGS.length; i++) {
             Locale locale = Locale.forLanguageTag(TAGS[i]);
             labels[i] = i == 0 ? TranslationFiles.name("") : locale.getDisplayName(locale);
-            if (TAGS[i].equalsIgnoreCase(current)) index = i;
         }
         s.markNew("0.5.42-beta").compare(Strings.pick("Язык телефона", "Phone language"),
                         Strings.pick("Выбранный язык Twitch", "Selected Twitch language"))
                 .choice(Strings.pick("Язык Twitch", "Twitch language"),
                         Strings.pick("Лента, плеер и другие экраны Twitch", "Feed, player and other Twitch screens"),
-                        labels, index, Build.VERSION.SDK_INT < 33, i -> {
-                            if (Build.VERSION.SDK_INT >= 33) {
-                                c.getSystemService(LocaleManager.class).setApplicationLocales(LocaleList.forLanguageTags(TAGS[i]));
-                            } else {
-                                c.getSharedPreferences(TranslationFiles.PREFS, Context.MODE_PRIVATE).edit()
-                                        .putString(KEY, TAGS[i]).apply();
-                            }
-                        });
+                        labels, index, Build.VERSION.SDK_INT < 33, i -> restore(c, TAGS[i]));
     }
 
     static Locale systemLocale() {

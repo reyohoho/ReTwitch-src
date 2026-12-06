@@ -192,7 +192,8 @@ public final class SettingsBackup {
         }
         return new JSONObject().put("format", FORMAT).put("version", VERSION)
                 .put("mod", BuildInfo.VERSION_NAME).put("twitch", twitch).put("exported", System.currentTimeMillis())
-                .put("experiments", experiments).put("prefs", prefs);
+                .put("experiments", experiments).put("prefs", prefs)
+                .put("appIcon", AppIcon.backup(context)).put("twitchLanguage", TwitchLanguage.selected(context));
     }
 
     /** @return how many values were restored, or -1 when the text is not a ReTwitch settings backup. */
@@ -228,6 +229,7 @@ public final class SettingsBackup {
             if (values != null) {
                 for (Iterator<String> it = values.keys(); it.hasNext(); ) {
                     String key = it.next();
+                    if (TranslationFiles.PREFS.equals(name) && TwitchLanguage.KEY.equals(key)) continue;
                     JSONArray pair = values.optJSONArray(key);
                     Object value = pair == null ? null : decode(pair.optString(0), json(pair.opt(1)));
                     if (canRestore(name, key, local.get(key), value)) {
@@ -239,11 +241,21 @@ public final class SettingsBackup {
             }
             // Values the backup can't replace keep their current setting.
             for (Map.Entry<String, ?> entry : local.entrySet()) {
-                if (!written.contains(entry.getKey()) && values != null && values.has(entry.getKey())) {
+                if (TranslationFiles.PREFS.equals(name) && TwitchLanguage.KEY.equals(entry.getKey())
+                        || !written.contains(entry.getKey()) && values != null && values.has(entry.getKey())) {
                     put(editor, entry.getKey(), entry.getValue());
                 }
             }
             editor.commit(); // synchronous: the restart bar may exit the process right after
+        }
+        if (AppIcon.restore(context, root.opt("appIcon"))) restored++;
+        if (root.has("twitchLanguage")) {
+            if (TwitchLanguage.restore(context, root.opt("twitchLanguage"))) restored++;
+        } else {
+            // Backups from Android 8-12 held the language in a preference instead.
+            JSONObject language = prefs.optJSONObject(TranslationFiles.PREFS);
+            JSONArray pair = language == null ? null : language.optJSONArray(TwitchLanguage.KEY);
+            if (pair != null && "s".equals(pair.optString(0)) && TwitchLanguage.restore(context, pair.opt(1))) restored++;
         }
         if (!Toggles.prefs(context).getBoolean(Toggles.SEARCH_HISTORY.key, false)) {
             SettingsSearchHistory.clear(context);

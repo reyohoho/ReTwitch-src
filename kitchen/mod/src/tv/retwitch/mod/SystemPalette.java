@@ -37,6 +37,7 @@ public final class SystemPalette {
     static final String SEED = "settings_palette_seed";
     private static volatile boolean initialized;
     private static boolean active;
+    private static boolean pitchBlack;
     private static PaletteTones fixed;
 
     static String savedSeed(Context context) {
@@ -49,13 +50,14 @@ public final class SystemPalette {
     }
 
     static boolean enabled() {
-        if (Build.VERSION.SDK_INT < 31) return false;
+        if (Build.VERSION.SDK_INT < 30) return false;
         if (!initialized) {
             synchronized (SystemPalette.class) {
                 Context context = AppContext.get();
                 if (context == null) return false;
                 if (!initialized) {
-                    active = Toggles.on(Toggles.SYSTEM_PALETTE);
+                    active = Build.VERSION.SDK_INT >= 31 && Toggles.on(Toggles.SYSTEM_PALETTE);
+                    pitchBlack = Toggles.on(Toggles.BLACK_BACKGROUND);
                     try {
                         int seed = active ? PaletteTones.parse(savedSeed(context)) : 0;
                         if (seed != 0) fixed = new PaletteTones(seed);
@@ -69,12 +71,19 @@ public final class SystemPalette {
         return active;
     }
 
+    static boolean black() {
+        enabled();
+        return pitchBlack;
+    }
+
     static int tone(Context context, int id) {
         return fixed == null ? context.getColor(id) : fixed.framework(id);
     }
 
     /** Android ARGB in the low 32 bits. Used by Compose's light and dark theme constructors. */
-    private static long color(long argb, boolean ordinaryTheme) {
+    private static long color(long argb, int theme) {
+        if (theme == 2 && black() && (argb == 0xff0e0e10L || argb == 0xff18181bL || argb == 0xff1f1f23L))
+            return 0xff000000L;
         if (!enabled()) return argb;
         int id;
         switch ((int) argb) {
@@ -102,7 +111,7 @@ public final class SystemPalette {
             default: return argb;
         }
         // Video overlays keep their translucent surfaces and neutral controls; only brand accents follow the palette.
-        if (!ordinaryTheme && id < android.R.color.system_accent1_0) return argb;
+        if (theme == 0 && id < android.R.color.system_accent1_0) return argb;
         try {
             Context context = AppContext.get();
             return context == null ? argb : Integer.toUnsignedLong(tone(context, id));
@@ -114,20 +123,25 @@ public final class SystemPalette {
     }
 
     /** The first token of the verified light/dark theme constructors. Overlay themes have translucent first tokens. */
-    public static boolean composeTheme(long first) {
+    public static int composeTheme(long first) {
         int argb = (int) (first >>> 32);
-        return enabled() && (argb == 0xff772ce8 || argb == 0xffa970ff || argb == 0xfff7f7f8 || argb == 0xff0e0e10);
+        if (argb == 0xffa970ff || argb == 0xff0e0e10) return 2;
+        if (argb == 0xff772ce8 || argb == 0xfff7f7f8) return 1;
+        return 0;
     }
 
-    public static long composeColor(boolean ordinaryTheme, long packed) {
-        return (int) packed == 0 ? color(packed >>> 32, ordinaryTheme) << 32 : packed;
+    public static long composeColor(int theme, long packed) {
+        return (int) packed == 0 ? color(packed >>> 32, theme) << 32 : packed;
     }
 
     /** The landing window sets light system-bar icons in both modes, including the edge-to-edge path. */
     public static int landingBar(int original) {
-        if (!enabled()) return original;
+        if (!enabled() && !black()) return original;
         try {
             Context context = AppContext.get();
+            if (black() && context != null && (context.getResources().getConfiguration().uiMode
+                    & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES) return Color.BLACK;
+            if (!enabled()) return original;
             return context == null ? original : tone(context, android.R.color.system_neutral1_900);
         } catch (Throwable e) {
             Log.w(TAG, "landing bar colour unavailable", e);
@@ -181,10 +195,10 @@ public final class SystemPalette {
     }
 
     static void install(Context context) {
-        if (enabled()) Api31.install(context);
+        if (enabled() || black()) Api30.install(context);
     }
 
-    private static final class Api31 {
+    private static final class Api30 {
         private static ResourcesLoader loader;
         private static final Set<Resources> installed = Collections.newSetFromMap(new WeakHashMap<>());
 
@@ -193,31 +207,35 @@ public final class SystemPalette {
             if (installed.contains(resources)) return;
             try {
                 if (loader == null) {
-                    // loadFromTable needs a standalone file descriptor; the bundled asset may be deflated.
-                    FileDescriptor fd = Os.memfd_create("retwitch-palette", 0);
-                    try (InputStream in = context.getAssets().open(fixed == null ? "retwitch-palette.arsc" : "retwitch-palette-fixed.bin");
-                         FileOutputStream out = new FileOutputStream(fd)) {
-                        if (fixed == null) {
-                            byte[] block = new byte[4096];
-                            for (int n; (n = in.read(block)) != -1; ) out.write(block, 0, n);
-                        } else {
-                            out.write(fixed.readTable(new DataInputStream(in)));
-                        }
-                        Os.lseek(fd, 0, OsConstants.SEEK_SET);
-                        try (ParcelFileDescriptor pfd = ParcelFileDescriptor.dup(fd)) {
-                            ResourcesLoader fresh = new ResourcesLoader();
-                            fresh.addProvider(ResourcesProvider.loadFromTable(pfd, null));
-                            loader = fresh;
-                        }
-                    } finally {
-                        if (fd.valid()) Os.close(fd);
-                    }
+                    ResourcesLoader fresh = new ResourcesLoader();
+                    if (active) add(fresh, context, fixed == null ? "retwitch-palette.arsc" : "retwitch-palette-fixed.bin", fixed);
+                    if (pitchBlack) add(fresh, context, "retwitch-black.arsc", null);
+                    loader = fresh;
                 }
                 resources.addLoaders(loader);
                 installed.add(resources);
             } catch (Throwable t) {
                 Log.w(TAG, "could not install native colours", t);
                 CrashReporter.report(TAG, "could not install native colours", t);
+            }
+        }
+
+        private static void add(ResourcesLoader loader, Context context, String asset, PaletteTones seed) throws Exception {
+            // loadFromTable needs a standalone descriptor; the asset may be deflated.
+            FileDescriptor fd = Os.memfd_create("retwitch-palette", 0);
+            try (InputStream in = context.getAssets().open(asset); FileOutputStream out = new FileOutputStream(fd)) {
+                if (seed == null) {
+                    byte[] block = new byte[4096];
+                    for (int n; (n = in.read(block)) != -1; ) out.write(block, 0, n);
+                } else {
+                    out.write(seed.readTable(new DataInputStream(in)));
+                }
+                Os.lseek(fd, 0, OsConstants.SEEK_SET);
+                try (ParcelFileDescriptor pfd = ParcelFileDescriptor.dup(fd)) {
+                    loader.addProvider(ResourcesProvider.loadFromTable(pfd, null));
+                }
+            } finally {
+                if (fd.valid()) Os.close(fd);
             }
         }
     }

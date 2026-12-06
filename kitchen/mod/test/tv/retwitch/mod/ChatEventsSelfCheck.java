@@ -17,7 +17,50 @@ import java.util.regex.Pattern;
  */
 public final class ChatEventsSelfCheck {
 
+    public static final class RoomModes {
+        final String id;
+        final boolean follow;
+        RoomModes(String id, boolean follow) { this.id = id; this.follow = follow; }
+        public RoomModes getChannelInfo() { return this; }
+        public String getTuid() { return id; }
+        public boolean getFollowRequired() { return follow; }
+        public boolean getSubscriptionRequired() { return false; }
+        public boolean getEmoteOnly() { return false; }
+        public int getSlowModeDuration() { return follow ? 17 : 0; }
+    }
+
     public static void main(String[] args) {
+        // Copy and right-swipe paste must not include the link preview's image placeholder.
+        assert "text https://i.imgur.com/example.png".equals(
+                DeletedMessagesHook.copyText("text https://i.imgur.com/example.png\n￼"));
+        assert "first\nsecond".equals(DeletedMessagesHook.copyText("first\nsecond"));
+        assert DeletedMessagesHook.copyText(null) == null;
+
+        // With the indicator off, the SDK still sends updates. Enabling the icon must see the latest one.
+        ChatModeIndicator.onState(new RoomModes("mode-room", true));
+        assert ChatModeIndicator.currentModes("mode-room").contains("17");
+        ChatModeIndicator.onState(new RoomModes("another-mode-room", true));
+        ChatModeIndicator.onState(new RoomModes("mode-room", false));
+        assert ChatModeIndicator.currentModes("mode-room").isEmpty();
+        assert ChatModeIndicator.currentModes("another-mode-room").contains("17");
+
+        FirstMessageHighlight.OwnFirst first = new FirstMessageHighlight.OwnFirst();
+        assert !first.claim("123", "viewer");
+        first.update("123", "viewer", true);
+        assert !first.claim("124", "viewer") && !first.claim("123", "other");
+        assert first.claim("123", "viewer") && !first.claim("123", "viewer");
+        first.update("123", "viewer", true);
+        assert !first.claim("123", "viewer");
+        first.update("123", "other", true);
+        assert first.claim("123", "other");
+        first.update("456", "other", true);
+        first.update("456", "", false);
+        assert !first.claim("456", "other");
+
+        assert ChatSettings.gifPixels(128, 100) == 128 && ChatSettings.gifPixels(72, 50) == 36;
+        assert ChatSettings.gifPixels(1, 10) == 1 && ChatSettings.gifPixels(-1, 50) == -1;
+        assert ChatSettings.gifPixels(100, -500) == 10 && ChatSettings.gifPixels(100, 1000) == 100;
+
         // Whole words, any case, phrases, Cyrillic.
         Pattern p = ChatBlacklist.compile("cat\n  \nBad Word\nспойлер\n");
         assert p.matcher("I love my CAT!").find();

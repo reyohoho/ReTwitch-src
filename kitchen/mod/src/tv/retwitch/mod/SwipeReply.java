@@ -25,13 +25,14 @@ public final class SwipeReply {
     private static boolean decided;
     private static boolean armed;
     private static boolean past;
+    private static boolean paste;
 
     private SwipeReply() {
     }
 
     /** From the message text's bind: the row model while the toggle is on, else the row is left alone. */
     static void bind(TextView text, Object row) {
-        boolean on = row != null && Toggles.on(Toggles.SWIPE_REPLY);
+        boolean on = row != null && (Toggles.on(Toggles.SWIPE_REPLY) || Toggles.on(Toggles.SWIPE_PASTE));
         text.setTag(ROW_TAG_KEY, on ? row : null);
         if (on) {
             tv.retwitch.mod.emotes.EmoteChatHook.tapTargets(text);
@@ -64,8 +65,9 @@ public final class SwipeReply {
                             return false;
                         }
                         decided = true;
-                        if (dx > 0 || Math.abs(dx) < 2 * Math.abs(dy)) {
-                            return false; // a scroll or a right swipe: not ours
+                        paste = dx > 0;
+                        if (Math.abs(dx) < 2 * Math.abs(dy) || !Toggles.on(paste ? Toggles.SWIPE_PASTE : Toggles.SWIPE_REPLY)) {
+                            return false;
                         }
                         armed = true;
                         ViewParent parent = v.getParent();
@@ -77,8 +79,9 @@ public final class SwipeReply {
                         v.onTouchEvent(cancel); // no long-press menu, no profile
                         cancel.recycle();
                     }
-                    moved.setTranslationX(Math.max(-MAX_DP * density, Math.min(0, dx)));
-                    boolean nowPast = dx <= -TRIGGER_DP * density;
+                    float distance = Math.max(0, paste ? dx : -dx);
+                    moved.setTranslationX((paste ? 1 : -1) * Math.min(MAX_DP * density, distance));
+                    boolean nowPast = distance >= TRIGGER_DP * density;
                     if (nowPast && !past) {
                         v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
                     }
@@ -92,7 +95,8 @@ public final class SwipeReply {
                     armed = false;
                     moved.animate().translationX(0).setDuration(150).start();
                     if (e.getActionMasked() == MotionEvent.ACTION_UP && past) {
-                        ReplyThreads.openTray(v.getContext(), row);
+                        if (paste) ChatCopySend.paste(v.getContext(), row);
+                        else ReplyThreads.openTray(v.getContext(), row);
                     }
                     return true;
                 default:
@@ -101,6 +105,7 @@ public final class SwipeReply {
         } catch (Throwable t) {
             armed = false;
             android.util.Log.w("RTSwipeReply", "touch failed", t);
+            CrashReporter.report("RTSwipeReply", "touch failed", t);
             return false;
         }
     }

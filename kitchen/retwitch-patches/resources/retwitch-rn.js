@@ -313,6 +313,19 @@
         return function () { if (callback) callback(); };
     }
 
+    function streakTag(node, testID) {
+        if (Array.isArray(node)) {
+            for (var i = 0; i < node.length; i++) {
+                var tag = streakTag(node[i], testID);
+                if (tag) return tag;
+            }
+        } else if (node && node.props) {
+            if (node.props.testID === testID) return node;
+            return streakTag(node.props.children, testID);
+        }
+        return null;
+    }
+
     function BigCard(props) {
         var stream = props.stream;
         var broadcaster = stream && stream.broadcaster;
@@ -354,7 +367,7 @@
                 viewerCount(stream)));
         if (medium) {
             return h(RN.Pressable, {style: bigStyles.mediumRow, onPress: open, onLongPress: menu, accessibilityRole: 'button',
-                    android_ripple: {color: 'rgba(255,255,255,0.1)'}, testID: props.testID},
+                    android_ripple: {color: 'rgba(255,255,255,0.1)'}, testID: props.testID, onLayout: props.onLayout},
                 preview,
                 h(RN.View, {style: bigStyles.mediumInfo},
                     profile(styles.header, [
@@ -364,10 +377,11 @@
                         icons && broadcaster.roles && broadcaster.roles.isPartner
                             ? h(RN.View, {style: styles.verified}, h(icons.IconVerified, {size: 16, fillColor: '#bf94ff'})) : null]),
                     settings && settings.title ? h(Label, {numberOfLines: 2, style: {color: '#efeff1'}}, settings.title) : null,
-                    stream.game && !config.hideCategory ? text({muted: true}, stream.game.displayName || stream.game.name) : null));
+                    stream.game && !config.hideCategory ? text({muted: true}, stream.game.displayName || stream.game.name) : null,
+                    props.streak));
         }
         return h(RN.Pressable, {style: bigStyles.card, onPress: open, onLongPress: menu, accessibilityRole: 'button',
-                android_ripple: {color: 'rgba(255,255,255,0.1)'}, testID: props.testID},
+                android_ripple: {color: 'rgba(255,255,255,0.1)'}, testID: props.testID, onLayout: props.onLayout},
             preview,
             h(RN.View, {style: bigStyles.info},
                 profile(null, [broadcaster.profileImageURL
@@ -380,7 +394,8 @@
                         icons && broadcaster.roles && broadcaster.roles.isPartner
                             ? h(RN.View, {style: styles.verified}, h(icons.IconVerified, {size: 16, fillColor: '#bf94ff'})) : null]),
                     settings && settings.title ? text({}, settings.title) : null,
-                    stream.game && !config.hideCategory ? text({muted: true}, stream.game.displayName || stream.game.name) : null)));
+                    stream.game && !config.hideCategory ? text({muted: true}, stream.game.displayName || stream.game.name) : null,
+                    props.streak)));
     }
 
     // RTE friends: who is online and where (as the settings list and Frosty show them), under Live in Following.
@@ -1084,9 +1099,14 @@
             };
         },
         FollowingChannelRow: function (original) {
-            if (config.previewSize > 0) return BigCard;
             return function (props) {
-                return categoryLine(original(props));
+                var row = original(props);
+                if (!config.previewSize) return categoryLine(row);
+                var broadcaster = props.stream && props.stream.broadcaster;
+                var streak = broadcaster && streakTag(row, 'following-watch-streak-' + broadcaster.login);
+                return React.createElement(BigCard, Object.assign({}, props, {
+                    streak: streak, onLayout: row && row.props.onLayout
+                }));
             };
         },
         // The horizontal paging ScrollView of Following, Live and Clips (issue #56): taps on the tab row still
@@ -1267,7 +1287,7 @@
 
     // Both themes are exported by @twitch-rn/tokens before any RN surface mounts.
     // The overlay keeps its video scrim and neutral foregrounds.
-    var wallpaper = config.wallpaper;
+    var wallpaper = config.wallpaper, blackBackground = config.blackBackground;
     function tintTheme(theme, dark) {
         var colors = theme.colors;
         function paint(keys, family, tone) {
@@ -1293,13 +1313,20 @@
 
     function scan(exports) {
         if (exports === null || (typeof exports !== 'object' && typeof exports !== 'function')) return;
-        if (wallpaper && 'commonColors' in exports && 'overlayTheme' in exports && exports.darkTheme && exports.lightTheme
+        if ((wallpaper || blackBackground) && 'commonColors' in exports && 'overlayTheme' in exports && exports.darkTheme && exports.lightTheme
                 && exports.darkTheme.colors && exports.lightTheme.colors) {
             try {
-                tintTheme(exports.darkTheme, true);
-                tintTheme(exports.lightTheme, false);
+                if (wallpaper) {
+                    tintTheme(exports.darkTheme, true);
+                    tintTheme(exports.lightTheme, false);
+                }
+                if (blackBackground) {
+                    ['backgroundBody', 'backgroundBase', 'backgroundChat'].forEach(function (key) {
+                        if (key in exports.darkTheme.colors) exports.darkTheme.colors[key] = '#000000';
+                    });
+                }
                 var overlay = exports.overlayTheme && exports.overlayTheme.colors;
-                if (overlay && wallpaper.accent1_200) ['fillBrand', 'textLink'].forEach(function (key) {
+                if (overlay && wallpaper && wallpaper.accent1_200) ['fillBrand', 'textLink'].forEach(function (key) {
                     if (/^#(?:772ce8|9147ff|a970ff|bf94ff)$/i.test(overlay[key])) overlay[key] = wallpaper.accent1_200;
                 });
                 if (global.console) console.log('[ReTwitch] rn: wallpaper colours');
@@ -1307,6 +1334,7 @@
                 if (global.console) console.warn('[ReTwitch] rn: wallpaper colours unavailable', String(e));
             }
             wallpaper = null;
+            blackBackground = false;
         }
         if (offlineSort) {
             if (!offlineMenu && 'DropDownMenu' in exports) offlineMenu = exports.DropDownMenu;

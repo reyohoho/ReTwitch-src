@@ -25,9 +25,30 @@ public final class PortalPalette {
         return path.equals(base) || path.startsWith(base + "/");
     }
 
+    private static String materialCss(Context c, boolean clips) {
+        String fill = hex(c, android.R.color.system_accent1_600);
+        String light = hex(c, android.R.color.system_accent1_200);
+        String dark = hex(c, android.R.color.system_accent1_700);
+        String css = ":root,.tw-root--theme-light,.tw-root--theme-dark{--rt-fill:" + fill + ";--rt-link:" + dark + ";" + surfaces(c, false) + "}"
+                + ".tw-root--theme-dark{--rt-link:" + light + ";" + surfaces(c, true) + "}"
+                + ":root,.tw-root--theme-light,.tw-root--theme-dark{accent-color:var(--rt-fill);"
+                + "--color-background-button-brand:var(--rt-fill)!important;--color-background-button-brand-hover:" + dark + "!important;"
+                + "--color-background-button-brand-active:" + dark + "!important;--color-background-button-primary-default:var(--rt-fill)!important;"
+                + "--color-background-accent:var(--rt-fill)!important;--color-fill-brand:var(--rt-link)!important;"
+                + "--color-text-link:var(--rt-link)!important;--color-text-brand:var(--rt-link)!important;"
+                + "--color-border-brand:var(--rt-link)!important;--color-border-toggle-checked:var(--rt-link)!important;"
+                + "--color-background-toggle-handle-checked:var(--rt-link)!important}";
+        if (clips) css += ".draggable-slider-handle--purple{background-color:var(--rt-fill)!important}"
+                + ".draggable-slider__overlay--purple{border-color:var(--rt-fill)!important}"
+                + ".clip-editor-timeline-background,.draggable-slider__overlay--purple{background-color:" + light + "a6!important}"
+                + ".tw-root--theme-dark .clip-editor-timeline-background,.tw-root--theme-dark .draggable-slider__overlay--purple{background-color:" + dark + "a6!important}"
+                + ".clip-editor-thumb:hover,.clip-editor-thumb:active{border-color:var(--rt-link)!important}";
+        return css;
+    }
+
     /** Called by the Twitch portal and React Native web views when their main page finishes loading. */
     public static void apply(WebView view, String url) {
-        if (view == null || url == null || !SystemPalette.enabled()) return;
+        if (view == null || url == null || (!SystemPalette.enabled() && !SystemPalette.black())) return;
         try {
             Uri uri = Uri.parse(url);
             if (!"https".equals(uri.getScheme()) || !"m.twitch.tv".equals(uri.getEncodedAuthority())) return;
@@ -35,24 +56,8 @@ public final class PortalPalette {
             if (path == null) return;
             boolean clips = route(path, "/wv/clips/creation") || route(path, "/wv/clip-creation");
             if (!clips && !route(path, "/wv/moderator/settings") && !route(path, "/wv/moderator/summary")) return;
-            Context c = view.getContext();
-            String fill = hex(c, android.R.color.system_accent1_600);
-            String light = hex(c, android.R.color.system_accent1_200);
-            String dark = hex(c, android.R.color.system_accent1_700);
-            String css = ":root,.tw-root--theme-light,.tw-root--theme-dark{--rt-fill:" + fill + ";--rt-link:" + dark + ";" + surfaces(c, false) + "}"
-                    + ".tw-root--theme-dark{--rt-link:" + light + ";" + surfaces(c, true) + "}"
-                    + ":root,.tw-root--theme-light,.tw-root--theme-dark{accent-color:var(--rt-fill);"
-                    + "--color-background-button-brand:var(--rt-fill)!important;--color-background-button-brand-hover:" + dark + "!important;"
-                    + "--color-background-button-brand-active:" + dark + "!important;--color-background-button-primary-default:var(--rt-fill)!important;"
-                    + "--color-background-accent:var(--rt-fill)!important;--color-fill-brand:var(--rt-link)!important;"
-                    + "--color-text-link:var(--rt-link)!important;--color-text-brand:var(--rt-link)!important;"
-                    + "--color-border-brand:var(--rt-link)!important;--color-border-toggle-checked:var(--rt-link)!important;"
-                    + "--color-background-toggle-handle-checked:var(--rt-link)!important}";
-            if (clips) css += ".draggable-slider-handle--purple{background-color:var(--rt-fill)!important}"
-                    + ".draggable-slider__overlay--purple{border-color:var(--rt-fill)!important}"
-                    + ".clip-editor-timeline-background,.draggable-slider__overlay--purple{background-color:" + light + "a6!important}"
-                    + ".tw-root--theme-dark .clip-editor-timeline-background,.tw-root--theme-dark .draggable-slider__overlay--purple{background-color:" + dark + "a6!important}"
-                    + ".clip-editor-thumb:hover,.clip-editor-thumb:active{border-color:var(--rt-link)!important}";
+            String css = SystemPalette.enabled() ? materialCss(view.getContext(), clips) : "";
+            if (SystemPalette.black()) css += ".tw-root--theme-dark{--color-background-body:#000!important;--color-background-base:#000!important}";
             // Navigation can finish between the callback and evaluation. Only style that same first-party page.
             view.evaluateJavascript("(function(){if(location.origin!=='https://m.twitch.tv'||location.pathname!=="
                     + JSONObject.quote(path) + "||document.getElementById('retwitch-palette'))return;"

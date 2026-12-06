@@ -282,10 +282,14 @@ public final class TheatreDividerHook {
                 root.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) -> {
                     try {
                         boolean resized = r - l != oldR - oldL || b - t != oldB - oldT;
-                        if (oldR > oldL && oldB > oldT && resized && landscape() && PlayerHook.theatreOpen()) {
+                        if (resized && r > l && b > t) {
                             v.post(() -> {
                                 try {
-                                    if (v.isShown()) ((VideoSizer) v.getTag(VIDEO_SIZER)).retwitchRefitVideo();
+                                    if (v.getWidth() != r - l || v.getHeight() != b - t || !v.isShown()) return;
+                                    Activity host = SettingsBackup.activity(v.getContext());
+                                    if (PlayerHook.theatreOpen() || host != null && host.isInPictureInPictureMode()) {
+                                        ((VideoSizer) v.getTag(VIDEO_SIZER)).retwitchRefitVideo();
+                                    }
                                 } catch (Throwable failure) {
                                     onFailure(v.getContext(), "refit video", failure);
                                 }

@@ -19,6 +19,7 @@ import java.util.WeakHashMap;
 final class ChatRows {
 
     private static final String TAG = "RTChatRows";
+    private static final int PADDING_TAG = 0x7e70ee11;
     private static final int ORIGINAL_TAG_KEY = 0x7e700d60;
 
     private static final WeakHashMap<Object, Boolean> PARITY = new WeakHashMap<>();
@@ -48,6 +49,18 @@ final class ChatRows {
             return;
         }
         try {
+            if (view.getId() == UiHider.id(view.getContext(), "chat_message_container")) {
+                int[] padding = (int[]) view.getTag(PADDING_TAG);
+                if (Toggles.on(Toggles.COMPACT_CHAT_ROWS)) {
+                    if (padding == null) {
+                        view.setTag(PADDING_TAG, new int[]{view.getPaddingTop(), view.getPaddingBottom()});
+                    }
+                    view.setPaddingRelative(view.getPaddingStart(), 0, view.getPaddingEnd(), 0);
+                } else if (padding != null) {
+                    view.setPaddingRelative(view.getPaddingStart(), padding[0], view.getPaddingEnd(), padding[1]);
+                    view.setTag(PADDING_TAG, null);
+                }
+            }
             boolean on = Toggles.on(Toggles.CHAT_ALTERNATING);
             Object original = view.getTag(ORIGINAL_TAG_KEY);
             if (!on) {
@@ -77,6 +90,7 @@ final class ChatRows {
             view.setForeground(odd ? new ColorDrawable(stripe(view)) : original instanceof Drawable ? (Drawable) original : null);
         } catch (Throwable t) {
             Log.w(TAG, "onRowBound failed", t);
+            CrashReporter.report(TAG, "onRowBound failed", t);
         }
     }
 

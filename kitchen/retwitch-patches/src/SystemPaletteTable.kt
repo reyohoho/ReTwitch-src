@@ -34,7 +34,7 @@ private const val ACCENT_700 = 0x01060040
 private const val ACCENT_800 = 0x01060041
 
 /** Only UI roles. The Twitch base ramps are also used by badges, gradients, statuses and video overlays. */
-private fun nativePaletteTable(packageName: String, fixed: Boolean, materialTones: Map<String, Int>,
+private fun nativePaletteTable(packageName: String, fixed: Boolean, black: Boolean, materialTones: Map<String, Int>,
                                colorId: (String) -> Int?): ByteArray {
     val table = TableBlock()
     val pkg = table.newPackage(0x7f, packageName)
@@ -49,9 +49,17 @@ private fun nativePaletteTable(packageName: String, fixed: Boolean, materialTone
         val entry = pkg.getOrCreateEntry(type.toByte(), id.toShort(), config)
         entry.ensureComplex(false)
         entry.setName(name)
-        entry.resValue.valueType = if (fixed) ValueType.COLOR_ARGB8 else ValueType.REFERENCE
+        entry.resValue.valueType = if (fixed || black) ValueType.COLOR_ARGB8 else ValueType.REFERENCE
         entry.resValue.data = data
         if (fixed) values.add(entry.resValue)
+    }
+    if (black) {
+        for (name in listOf("background_body", "background_base", "bottom_bar_background", "rt_palette_chat_panel",
+                "m3_sys_color_dynamic_dark_background", "m3_sys_color_dynamic_dark_surface")) {
+            put(name, night, 0xff000000.toInt())
+        }
+        table.refreshFull()
+        return table.bytes
     }
     fun roles(light: Int, dark: Int, vararg names: String) {
         for (name in names) {
@@ -173,8 +181,8 @@ internal val retwitchSystemPaletteResources = resourcePatch {
             }
         }
         check(materialTones.isNotEmpty())
-        for ((file, fixed) in listOf("retwitch-palette.arsc" to false, "retwitch-palette-fixed.bin" to true)) {
-            val bytes = nativePaletteTable(NEW_PACKAGE_NAME, fixed, materialTones) { name ->
+        for (file in listOf("retwitch-palette.arsc", "retwitch-palette-fixed.bin", "retwitch-black.arsc")) {
+            val bytes = nativePaletteTable(NEW_PACKAGE_NAME, file.endsWith(".bin"), file == "retwitch-black.arsc", materialTones) { name ->
                 ids[name] ?: if (hasResourceId(ResourceType.COLOR, name)) getResourceId(ResourceType.COLOR, name).toInt() else null
             }
             get("assets/$file", false).apply { parentFile.mkdirs() }.writeBytes(bytes)

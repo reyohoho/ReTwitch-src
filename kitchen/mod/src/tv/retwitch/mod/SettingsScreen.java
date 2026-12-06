@@ -198,14 +198,14 @@ final class SettingsScreen {
         boolean dark = Color.luminance(background) < 0.5f;
         boolean dynamicColours = SystemPalette.enabled();
         if (dynamicColours) {
-            bg = SystemPalette.tone(context, dark ? android.R.color.system_neutral1_900 : android.R.color.system_neutral1_50);
+            bg = dark && SystemPalette.black() ? Color.BLACK : SystemPalette.tone(context, dark ? android.R.color.system_neutral1_900 : android.R.color.system_neutral1_50);
             surface = SystemPalette.tone(context, dark ? android.R.color.system_neutral2_800 : android.R.color.system_neutral1_0);
             fg = SystemPalette.tone(context, dark ? android.R.color.system_neutral1_50 : android.R.color.system_neutral1_900);
             fgDim = SystemPalette.tone(context, dark ? android.R.color.system_neutral2_200 : android.R.color.system_neutral2_700);
             accent = SystemPalette.tone(context, android.R.color.system_accent1_600);
             accentText = SystemPalette.tone(context, dark ? android.R.color.system_accent1_200 : android.R.color.system_accent1_700);
         } else {
-            bg = background;
+            bg = dark && SystemPalette.black() ? Color.BLACK : background;
             surface = dark ? 0xFF1C1C21 : 0xFFFFFFFF;
             fg = dark ? 0xFFEFEFF1 : 0xFF0E0E10;
             fgDim = dark ? 0xFFADADB8 : 0xFF53535F;

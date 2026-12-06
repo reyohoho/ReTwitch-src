@@ -26,7 +26,7 @@ final class PortraitVideoZoom {
                 || consuming && lifted >= 0 && ev.getPointerCount() == 3;
         if (newPair) {
             video = null;
-            if (activity.getResources().getConfiguration().orientation != Configuration.ORIENTATION_PORTRAIT
+            if (activity.isInPictureInPictureMode() || activity.getResources().getConfiguration().orientation != Configuration.ORIENTATION_PORTRAIT
                     || !Toggles.on(Toggles.FIX_PORTRAIT_ZOOM)) return consuming;
             int first = pointerAfterLift(0, lifted), second = pointerAfterLift(1, lifted);
             View decor = activity.getWindow().getDecorView();
@@ -108,7 +108,7 @@ final class PortraitVideoZoom {
     static void checkLayout(Activity activity, View decor) {
         View target = (View) decor.getTag(ZOOMED_VIDEO);
         if (target == null) return;
-        if (activity.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT
+        if (!activity.isInPictureInPictureMode() && activity.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT
                 && target.isShown() && target.isAttachedToWindow() && Toggles.on(Toggles.FIX_PORTRAIT_ZOOM)
                 && !PlayerGestures.minimizedTheatre(activity, target)) return;
         decor.setTag(ZOOMED_VIDEO, null);

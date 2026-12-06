@@ -84,6 +84,8 @@ final class ModUpdate {
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static boolean checked;
+    private static WeakReference<Activity> startupHost = new WeakReference<>(null);
+    private static Release startupOffer;
     /** Only an explicit Install tap may continue after the system permission dialog. */
     private static String permissionFor;
     private static WeakReference<Activity> permissionHost = new WeakReference<>(null);
@@ -96,7 +98,9 @@ final class ModUpdate {
             public void onActivityCreated(Activity a, Bundle b) { }
             public void onActivityStarted(Activity a) { }
             public void onActivityResumed(Activity a) { resumed(a); }
-            public void onActivityPaused(Activity a) { }
+            public void onActivityPaused(Activity a) {
+                if (startupHost.get() == a) startupHost.clear();
+            }
             public void onActivityStopped(Activity a) { }
             public void onActivitySaveInstanceState(Activity a, Bundle b) { }
             public void onActivityDestroyed(Activity a) { }
@@ -106,6 +110,10 @@ final class ModUpdate {
     /** First resume, not Application.onCreate: that one runs in Twitch's background processes too. */
     private static void resumed(Activity activity) {
         try {
+            String name = activity.getClass().getName();
+            if (LoggedOut.LANDING.equals(name) || LoggedOut.LOGIN.equals(name)) {
+                startupHost = new WeakReference<>(activity);
+            }
             if (!checked) {
                 checked = true;
                 SharedPreferences state = prefs(activity);
@@ -118,9 +126,11 @@ final class ModUpdate {
                     queue(activity, stored(activity), state.getBoolean("unmetered", false));
                 }
                 schedule(activity);
-                if ((Toggles.on(Toggles.UPDATE_CHECK) || Toggles.on(Toggles.UPDATE_NOTIFY) || Toggles.on(Toggles.UPDATE_AUTO_DOWNLOAD))
-                        && System.currentTimeMillis() >= state.getLong(KEY_LATER, 0)) checkNow(activity, false);
+                if (Toggles.on(Toggles.UPDATE_CHECK) || backgroundChecks()) {
+                    checkNow(activity, activity instanceof UpdateActivity ? UpdateCheckSource.BACKGROUND : UpdateCheckSource.STARTUP);
+                }
             }
+            showStartupOffer();
             if (permissionFor != null && permissionHost.get() == activity) {
                 String hash = permissionFor;
                 permissionFor = null;
@@ -190,7 +200,7 @@ final class ModUpdate {
                 Release r = readRelease();
                 MAIN.post(() -> {
                     try {
-                        if (backgroundChecks()) found(app, r, false);
+                        if (backgroundChecks()) found(app, r, UpdateCheckSource.BACKGROUND);
                     } finally {
                         finished.run();
                     }
@@ -211,7 +221,7 @@ final class ModUpdate {
         return Toggles.on(Toggles.UPDATE_NOTIFY) || Toggles.on(Toggles.UPDATE_AUTO_DOWNLOAD);
     }
 
-    private static void checkNow(Context context, boolean manual) {
+    private static void checkNow(Context context, UpdateCheckSource check) {
         if (checking) return;
         checking = true;
         refresh();
@@ -221,14 +231,22 @@ final class ModUpdate {
                 Release r = readRelease();
                 MAIN.post(() -> {
                     checking = false;
-                    found(app, r, manual);
+                    found(app, r, check);
                 });
             } catch (Exception e) {
                 Log.w(TAG, "check failed", e);
                 CrashReporter.report(TAG, "check failed", e);
                 MAIN.post(() -> {
                     checking = false;
-                    if (manual) Toast.makeText(app, Strings.updateCheckFailed(), Toast.LENGTH_SHORT).show();
+                    if (check == UpdateCheckSource.MANUAL) Toast.makeText(app, Strings.updateCheckFailed(), Toast.LENGTH_SHORT).show();
+                    // A release already listed in Settings can still be offered when both mirrors are unreachable.
+                    if (check.offersDialog(Toggles.on(Toggles.UPDATE_CHECK), Toggles.on(Toggles.UPDATE_AUTO_DOWNLOAD))) {
+                        Release cached = stored(app);
+                        if (cached != null) {
+                            found(app, cached, check);
+                            return;
+                        }
+                    }
                     refresh();
                 });
             }
@@ -401,21 +419,21 @@ final class ModUpdate {
         permissionFor = null;
     }
 
-    private static void found(Context c, Release r, boolean manual) {
+    private static void found(Context c, Release r, UpdateCheckSource check) {
         try {
-            acceptRelease(c, r, manual);
+            acceptRelease(c, r, check);
         } catch (Throwable t) {
             Log.w(TAG, "update check result failed", t);
             CrashReporter.report(TAG, "update check result failed", t);
-            if (manual) Toast.makeText(c, Strings.updateCheckFailed(), Toast.LENGTH_SHORT).show();
+            if (check == UpdateCheckSource.MANUAL) Toast.makeText(c, Strings.updateCheckFailed(), Toast.LENGTH_SHORT).show();
         } finally {
             refresh();
         }
     }
 
-    private static void acceptRelease(Context c, Release r, boolean manual) {
+    private static void acceptRelease(Context c, Release r, UpdateCheckSource check) {
         if (!BuildInfo.isNewer(r.version, BuildInfo.VERSION_NAME)) {
-            if (manual) Toast.makeText(c, Strings.updateLatest(), Toast.LENGTH_SHORT).show();
+            if (check == UpdateCheckSource.MANUAL) Toast.makeText(c, Strings.updateLatest(), Toast.LENGTH_SHORT).show();
             return;
         }
         SharedPreferences p = prefs(c);
@@ -427,11 +445,34 @@ final class ModUpdate {
                     .putString("version", r.version).putString("hash", r.sha256).putLong("size", r.size)
                     .putString("apk", r.apk).putString("notes", r.notes).apply();
         }
-        if (Toggles.on(Toggles.UPDATE_AUTO_DOWNLOAD)) {
+        boolean autoDownload = Toggles.on(Toggles.UPDATE_AUTO_DOWNLOAD);
+        if (check.offersDialog(Toggles.on(Toggles.UPDATE_CHECK), autoDownload)) {
+            startupOffer = r;
+            showStartupOffer();
+        } else if (autoDownload) {
             if (!ready(c, r) && !pending(c) && !p.getBoolean(SKIPPED, false) && !p.getBoolean(FAILED, false)) queue(c, r, true);
-        } else if (!manual && !ready(c, r) && !pending(c) && !p.getBoolean(SKIPPED, false)) {
+        } else if (check.notifiesAvailable(Toggles.on(Toggles.UPDATE_NOTIFY))
+                && !ready(c, r) && !pending(c) && !p.getBoolean(SKIPPED, false)) {
             notify(c, r, false);
         }
+    }
+
+    /** The startup check can finish on the splash screen or while Twitch is in the background. */
+    private static void showStartupOffer() {
+        Release r = startupOffer;
+        Activity host = startupHost.get();
+        if (r == null || host == null || host.isFinishing() || host.isDestroyed() || host.isInPictureInPictureMode()) return;
+        startupOffer = null;
+        SharedPreferences state = prefs(host);
+        if (!UpdateCheckSource.STARTUP.offersDialog(Toggles.on(Toggles.UPDATE_CHECK), Toggles.on(Toggles.UPDATE_AUTO_DOWNLOAD)) || pending(host)
+                || System.currentTimeMillis() < state.getLong(KEY_LATER, 0) || !r.sha256.equals(state.getString("hash", ""))) return;
+        new AlertDialog.Builder(host)
+                .setTitle(Strings.updateTitle(r.version))
+                .setMessage(Html.fromHtml(r.notes, Html.FROM_HTML_MODE_LEGACY))
+                .setPositiveButton(Strings.updateNow(), (d, which) -> host.startActivity(new Intent(host, UpdateActivity.class)))
+                .setNegativeButton(Strings.later(), (d, which) -> state.edit()
+                        .putLong(KEY_LATER, System.currentTimeMillis() + 24 * 60 * 60 * 1000L).apply())
+                .show();
     }
 
     private static void notify(Context c, Release r, boolean ready) {
@@ -441,11 +482,13 @@ final class ModUpdate {
             NotificationManager manager = c.getSystemService(NotificationManager.class);
             manager.createNotificationChannel(new NotificationChannel(CHANNEL, title(), NotificationManager.IMPORTANCE_DEFAULT));
             if (!manager.areNotificationsEnabled() || manager.getNotificationChannel(CHANNEL).getImportance() == NotificationManager.IMPORTANCE_NONE) return;
-            PendingIntent tap = PendingIntent.getActivity(c, NOTIFICATION_ID, new Intent(c, UpdateActivity.class),
+            Intent open = new Intent(c, UpdateActivity.class);
+            if (ready) open.setAction(UpdateActivity.INSTALL_READY).setData(Uri.fromParts("retwitch-update", r.sha256, null));
+            PendingIntent tap = PendingIntent.getActivity(c, NOTIFICATION_ID, open,
                     PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             manager.notify(NOTIFICATION_ID, new Notification.Builder(c, CHANNEL)
                     .setSmallIcon(AppContext.notificationIcon(c, android.R.drawable.stat_sys_download_done))
-                    .setContentTitle(Strings.updateTitle(r.version)).setContentText(ready ? readyText()
+                    .setContentTitle(Strings.updateTitle(r.version)).setContentText(ready ? Strings.pick("Нажмите, чтобы установить", "Tap to install")
                             : Strings.pick("Доступна новая версия", "A new version is available"))
                     .setContentIntent(tap).setAutoCancel(true).build());
             prefs(c).edit().putString(KEY_NOTIFIED, key).apply();
@@ -502,7 +545,7 @@ final class ModUpdate {
         Release r = stored(c);
         if (Toggles.on(Toggles.UPDATE_AUTO_DOWNLOAD)) {
             if (r != null && !pending(c)) queue(c, r, true);
-            if (r == null) checkNow(c, false);
+            if (r == null) checkNow(c, UpdateCheckSource.BACKGROUND);
         } else if (r != null && pending(c) && prefs(c).getBoolean("unmetered", false)) {
             cancel(c, r);
         }
@@ -566,7 +609,7 @@ final class ModUpdate {
                     .setPositiveButton(android.R.string.ok, null).show());
         }
         s.action(checking ? Strings.pick("Проверяем обновления...", "Checking for updates...")
-                : Strings.pick("Проверить обновления сейчас", "Check for updates now"), null, () -> checkNow(c, true));
+                : Strings.pick("Проверить обновления сейчас", "Check for updates now"), null, () -> checkNow(c, UpdateCheckSource.MANUAL));
         s.section(Strings.pick("Автоматические обновления", "Automatic updates"));
         s.toggle(Toggles.UPDATE_CHECK);
         s.toggle(Toggles.UPDATE_NOTIFY);
@@ -594,6 +637,16 @@ final class ModUpdate {
         s.choice(Strings.pick("Сначала скачивать с", "Download first from"),
                 new String[]{sourceLabel(UpdateApk.Source.YANDEX), "GitHub"}, preferred(c) == UpdateApk.Source.GITHUB ? 1 : 0, false,
                 i -> c.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE).edit().putBoolean(KEY_GITHUB_FIRST, i == 1).apply());
+    }
+
+    static void installFromNotification(Activity activity, String expectedHash) {
+        try {
+            Release r = stored(activity);
+            if (r != null && r.sha256.equals(expectedHash)) installReady(activity, r);
+        } catch (RuntimeException e) {
+            CrashReporter.report(TAG, "open ready update", e);
+            Toast.makeText(activity, Strings.updateFailed(), Toast.LENGTH_SHORT).show();
+        }
     }
 
     private static void installReady(Context c, Release r) {

@@ -79,7 +79,7 @@ public final class RnScript {
             boolean profileUserClips = Toggles.on(Toggles.HIDE_PROFILE_USER_CLIPS);
             boolean profileCategories = Toggles.on(Toggles.HIDE_PROFILE_CATEGORIES);
             boolean profileStreamers = Toggles.on(Toggles.HIDE_PROFILE_STREAMERS);
-            if (offlineSort == null && !PrivateViewing.ENABLED && wallpaper == null && !compactLive && !hideFollowedShelf && !hideClipsShelf && !hideStoriesEmpty && !hideLiveEmpty && !hideTags && !friends
+            if (offlineSort == null && !PrivateViewing.ENABLED && wallpaper == null && !SystemPalette.black() && !compactLive && !hideFollowedShelf && !hideClipsShelf && !hideStoriesEmpty && !hideLiveEmpty && !hideTags && !friends
                     && !hideCategory && !categoryTap && !noHomeSwipe && !hideLiveSort && !hideLiveMute && !hideLiveMore && !hideLiveFollow && clipButtons.length() == 0
                     && previewSize == 0
                     && !tabIndicator && !hideStories && !hideTabs && !liveToTop && !favorites && !uptime
@@ -89,6 +89,7 @@ public final class RnScript {
             JSONObject config = new JSONObject()
                     .put("offlineSort", offlineSort)
                     .put("wallpaper", wallpaper)
+                    .put("blackBackground", SystemPalette.black())
                     .put("privateClipEndpoint", PrivateViewing.ENABLED ? PrivateClipPlayback.endpoint() : null)
                     .put("privateViewEvents", PrivateViewing.ENABLED ? new org.json.JSONArray(PrivateViewing.EVENTS) : null)
                     .put("compactLive", compactLive)

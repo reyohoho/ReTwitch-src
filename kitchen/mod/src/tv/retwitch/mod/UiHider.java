@@ -104,7 +104,7 @@ public final class UiHider {
             "play_pause_container", "play_pause_fast_seek_view", "message_input",
             "fullscreen_button", "chat_mode_button", "emote_picker", "chat_header_container", "emoticon_picker",
             "chomments_header_container", "mod_dashboard_button", "edit_profile_button", "chat_restrictions_container", "minimized_overlay",
-            "pinch_to_zoom_layout", "options_scrollview",
+            "pinch_to_zoom_layout", "options_scrollview", "guest_star_metadata_bar_root", "landscape_guest_star_sticky_metadata_container",
             "theatre_root_container", "following_tab_sort_and_filter_button", "sort_and_filter_button_container",
             "explore_category_root", "more_options",
             "seek_forward_button", "seek_rewind_button",
@@ -139,7 +139,6 @@ public final class UiHider {
     private static boolean profileButtonsTouched;
     private static boolean sortButtonsTouched;
     private static boolean miniTouched;
-    private static boolean restrictionsTouched;
     private static boolean overlayCalloutMarked;
     /** On draggable_layout: when we last pressed the mini player's ✕ (one press per close). */
     private static final int MINI_CLOSE_TAG_KEY = 0x7e700d73;
@@ -189,12 +188,13 @@ public final class UiHider {
     }
 
     private static void applySystemPalette(Activity activity) {
-        if (!SystemPalette.enabled()
+        if ((!SystemPalette.enabled() && !SystemPalette.black())
                 || !activity.getClass().getName().startsWith("tv.twitch.android.")) {
             return;
         }
         try {
             SystemPalette.install(activity);
+            if (!SystemPalette.enabled()) return;
             boolean dark = (activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                     == Configuration.UI_MODE_NIGHT_YES;
             int style = res(activity, "ThemeOverlay.Material3.DynamicColors." + (dark ? "Dark" : "Light"), "style");
@@ -446,9 +446,10 @@ public final class UiHider {
             hideWhileAll(activity, decor, editProfile, "edit_profile_button");
         }
         boolean restrictions = Toggles.on(Toggles.HIDE_CHAT_RESTRICTIONS);
-        if (restrictions || restrictionsTouched) {
-            restrictionsTouched = restrictions;
-            hideWhileAll(activity, decor, restrictions, "chat_restrictions_container");
+        boolean indicator = restrictions && Toggles.on(Toggles.CHAT_MODE_INDICATOR);
+        for (View slot : findAll(activity, decor, "chat_restrictions_container")) {
+            ChatModeIndicator.apply(activity, slot, indicator);
+            hideWhile(restrictions, slot);
         }
         boolean mini = false;
         boolean miniClose = Toggles.on(Toggles.HIDE_MINI_CLOSE), miniExpand = Toggles.on(Toggles.HIDE_MINI_EXPAND);
@@ -463,8 +464,19 @@ public final class UiHider {
             if (miniClose || miniTouched) {
                 hideWhile(miniClose, overlay.findViewById(id(activity, "minimized_overlay_close")), View.INVISIBLE);
             }
-            if (miniExpand || miniTouched) {
-                hideWhile(miniExpand, overlay.findViewById(id(activity, "minimized_overlay_expand")), View.INVISIBLE);
+            if (overlay instanceof ViewGroup) {
+                ViewGroup group = (ViewGroup) overlay;
+                boolean hasTarget = group.getChildAt(0) instanceof MiniExpandTarget;
+                if (miniExpand || miniTouched || hasTarget) {
+                    View expand = overlay.findViewById(id(activity, "minimized_overlay_expand"));
+                    hideWhile(miniExpand, expand, View.INVISIBLE);
+                    if (miniExpand && !hasTarget && expand != null) {
+                        group.addView(new MiniExpandTarget(expand), 0, new ViewGroup.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                    } else if (!miniExpand && hasTarget) {
+                        group.removeViewAt(0);
+                    }
+                }
             }
         }
         miniTouched = miniClose || miniExpand;
@@ -512,6 +524,9 @@ public final class UiHider {
             hideAll(activity, decor, "leaderboards_container");
             hideAll(activity, decor, "leaderboards_icon");
         }
+        boolean hideShared = Toggles.on(Toggles.HIDE_SHARED_CHAT);
+        hideWhileAll(activity, decor, hideShared, "guest_star_metadata_bar_root");
+        hideWhileAll(activity, decor, hideShared, "landscape_guest_star_sticky_metadata_container");
         if (Toggles.on(Toggles.HIDE_PINNED_CHEERS)) {
             // Pinned cheers: their carousel frame (background_base) keeps 6dp margins when empty -- a grey strip.
             hideAll(activity, decor, "paid_pinned_chat_container");
@@ -539,8 +554,8 @@ public final class UiHider {
             // Issue #35: the tab was the only way into the mod's settings; a long press on Home opens them.
             hideNavItem(activity, decor, "viewer_bottom_nav_profile");
             hideNavItem(activity, decor, "viewer_bottom_nav_profile_rn");
-            settingsOnHomeLongPress(activity, decor);
         }
+        if (NavVisibility.PROFILE || NavVisibility.HOME_SETTINGS) settingsOnHomeLongPress(activity, decor);
         if (LandingTabHook.pendingBottomTab()) {
             View nav = find(activity, decor, NAV_VIEWS[0]);
             if (nav == null || !nav.isShown()) nav = find(activity, decor, NAV_VIEWS[1]);
@@ -844,6 +859,29 @@ public final class UiHider {
             }
         } catch (Throwable t) {
             Log.w(TAG, "closeVerticalMini failed", t);
+        }
+    }
+
+    /** Behind the stock controls. The middle still toggles their visibility when Twitch has faded them out. */
+    private static final class MiniExpandTarget extends View {
+        MiniExpandTarget(View expand) {
+            super(expand.getContext());
+            setContentDescription(expand.getContentDescription());
+            setOnClickListener(v -> {
+                try {
+                    View button = clickableIn(expand);
+                    if (button != null) button.performClick();
+                } catch (Throwable t) {
+                    Log.w(TAG, "expand mini player", t);
+                    CrashReporter.report(TAG, "expand mini player", t);
+                }
+            });
+        }
+
+        @Override public boolean onTouchEvent(android.view.MotionEvent event) {
+            if (event.getActionMasked() == android.view.MotionEvent.ACTION_DOWN
+                    && event.getX() >= getWidth() / 3f && event.getX() <= getWidth() * (2f / 3f)) return false;
+            return super.onTouchEvent(event);
         }
     }
 
@@ -1504,6 +1542,7 @@ public final class UiHider {
         static final boolean ACTIVITY = Toggles.on(Toggles.HIDE_TAB_ACTIVITY);
         static final boolean CREATE = Toggles.on(Toggles.HIDE_TAB_CREATE);
         static final boolean PROFILE = Toggles.on(Toggles.HIDE_TAB_PROFILE);
+        static final boolean HOME_SETTINGS = Toggles.on(Toggles.HOME_LONG_PRESS_SETTINGS);
     }
 
     private static void hideNavItem(Activity activity, View decor, String itemName) {

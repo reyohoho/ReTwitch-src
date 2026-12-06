@@ -13,6 +13,37 @@ import android.text.TextUtils;
 public final class Changelog {
 
     private static final String[][] ENTRIES = {
+            {"0.5.52-beta",
+                    "Если фоновая загрузка выключена, ReTwitch снова предлагает новую версию при запуске даже без разрешения на уведомления. Нажатие на уведомление о готовом APK открывает системное подтверждение установки\n"
+                            + "Новые резервные копии сохраняют выбранный значок приложения и язык интерфейса Twitch\n"
+                            + "На Android 11 и новее доступен полностью чёрный фон в тёмной теме, в том числе с акцентами Material You\n"
+                            + "Настройки мода можно открывать удержанием «Главной», даже когда вкладка профиля видна\n"
+                            + "«Все» на полке ярких моментов канала открывает яркие моменты. В «Отслеживаемом» средние и крупные превью показывают серии просмотров\n"
+                            + "В чате можно убрать интервалы между сообщениями, настроить размер GIF Twitch и вставлять текст сообщения в поле ввода свайпом вправо\n"
+                            + "Подсветка первого сообщения учитывает и ваше первое подтверждённое сообщение на канале\n"
+                            + "Опросы и прогнозы можно скрывать отдельно. Скрытие Shared Chat действует на панель совместного эфира, а скрытие Shoutout - и на рекомендацию в чате\n"
+                            + "При скрытой строке режимов чата можно включить значок в поле ввода и посмотреть действующие ограничения\n"
+                            + "Кнопка HD в плеере клипов позволяет менять качество. Выбор сохраняется для следующих клипов\n"
+                            + "В настройках чата можно открыть Drops текущего канала и посмотреть свой прогресс\n"
+                            + "При скрытых стрелках мини-плеер разворачивается нажатием рядом с паузой. Видео заново подгоняется по размеру окна при развороте и переходе в картинку в картинке\n"
+                            + "Когда другое приложение забирает звук и ставит видео на паузу, кнопка в системном окне PiP переключается на воспроизведение\n"
+                            + "При ошибке проверки отслеживания диагностический лог показывает, какое состояние получили кнопка и чат\n"
+                            + "Включённый лог производительности записывает источник паузы и громкость для диагностики самопроизвольных остановок",
+                    "ReTwitch offers updates at startup when background downloads are off, even if Android notifications are disabled. Tap a downloaded update notification to open the system installer\n"
+                            + "New settings backups include the selected app icon and Twitch interface language\n"
+                            + "Android 11 and later can use a pitch black background in dark mode, including with Material You accents\n"
+                            + "Long-press Home to open mod settings even when the Profile tab is visible\n"
+                            + "View All on a channel’s Highlights shelf opens highlights. Medium and large Following previews show watch streaks\n"
+                            + "Chat can remove gaps between messages, resize Twitch GIFs and paste a message into the input with a right swipe\n"
+                            + "First-message highlighting also marks your own first confirmed message in a channel\n"
+                            + "Polls and predictions can be hidden separately. Hiding Shared Chat covers the collaboration bar, and hiding shoutouts covers the recommendation in chat\n"
+                            + "When the chat mode bar is hidden, an optional icon in the input shows the active chat restrictions\n"
+                            + "An optional HD button lets you change playback quality in a clip and remembers it for subsequent clips\n"
+                            + "Open channel Drops in chat settings to see rewards and your progress\n"
+                            + "Tap beside pause to expand the mini player when its arrows are hidden. Video refits its window after expansion and when entering picture-in-picture\n"
+                            + "The system PiP window shows Play when another app takes audio focus and pauses the video\n"
+                            + "Follow lookup diagnostics show which status reached the channel button and chat after a request error\n"
+                            + "The optional UI performance log records pause calls and media volume to help diagnose unexpected playback pauses"},
             {"0.5.51-beta",
                     "В настройках «Скрыть на главной» можно скрыть меню карточек во вкладке «Просмотр» > «Активные каналы»\n"
                             + "После свайпа яркость снова следует за системой, если передвинуть системный ползунок, отключить жест или выйти из плеера\n"

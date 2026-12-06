@@ -119,7 +119,12 @@ public final class PlayerHook {
     /** Injected into IVS's state dispatch (main thread). Never throws. */
     public static void onStateChanged(Object player, Object state) {
         try {
+            if (state != null) UiStallLog.playerEvent(player, state);
             if (player != null && state != null) OfflineChannelSort.state(player, state.toString());
+            if (player != null && state != null && ClipPlaybackQuality.manages(player)) {
+                String clipState = state.toString();
+                if ("READY".equals(clipState) || "PLAYING".equals(clipState)) applyDefaultQuality(player);
+            }
             if (player == null || state == null || isReplay(player) || !isAudible(player)) {
                 return;
             }
@@ -317,7 +322,7 @@ public final class PlayerHook {
      */
     public static boolean onAutoQualityMode(Object player, boolean auto) {
         try {
-            if (!auto || player == null || !isAudible(player)) {
+            if (!auto || player == null || (!ClipPlaybackQuality.manages(player) && !isAudible(player))) {
                 return false;
             }
             if (applyDefaultQuality(player)) {
@@ -389,12 +394,13 @@ public final class PlayerHook {
     }
 
     /** @return whether a default quality was set (false: none chosen, or qualities not known yet). */
-    private static boolean applyDefaultQuality(Object player) {
+    static boolean applyDefaultQuality(Object player) {
         try {
             if (player == null) {
                 return false;
             }
-            int target = PlayerSettings.getDefaultQuality(isCellular());
+            boolean clip = ClipPlaybackQuality.manages(player);
+            int target = clip ? PlayerSettings.clipHeight() : PlayerSettings.getDefaultQuality(isCellular());
             if (target == 0) {
                 return false;
             }
@@ -425,7 +431,7 @@ public final class PlayerHook {
                     }
                     String name = (String) call(best, "getName");
                     Log.i(TAG, "default quality -> " + name);
-                    rememberInTwitch(name);
+                    if (!clip) rememberInTwitch(name);
                     return true;
                 }
             }

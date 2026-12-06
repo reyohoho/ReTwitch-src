@@ -94,6 +94,10 @@ public final class PlayerSelfCheck {
         assert PortraitVideoZoom.scale(2f, 200f, 150f) == 1.5f;
         assert PortraitVideoZoom.offset(250f, 100, 4f) == 150f;
         assert PortraitVideoZoom.offset(-250f, 100, 1f) == 0f;
+        assert PipPlayback.playingForState(android.media.session.PlaybackState.STATE_PLAYING, false);
+        assert !PipPlayback.playingForState(android.media.session.PlaybackState.STATE_PAUSED, true);
+        assert PipPlayback.playingForState(android.media.session.PlaybackState.STATE_BUFFERING, true);
+        assert !PipPlayback.playingForState(android.media.session.PlaybackState.STATE_STOPPED, false);
         assert PlayerStats.isRunning("PLAYING") && PlayerStats.isRunning("BUFFERING");
         assert !PlayerStats.isRunning(null) && !PlayerStats.isRunning("IDLE");
         // VOD download: every rendition with Twitch's name, absolute; source and audio named.

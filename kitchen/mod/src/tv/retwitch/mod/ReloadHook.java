@@ -963,12 +963,21 @@ public final class ReloadHook {
                 continue;
             }
             ViewGroup group = (ViewGroup) page;
-            View button = null;
+            View quality = null, button = null;
             for (int i = 0; i < group.getChildCount(); i++) {
-                if (group.getChildAt(i).getTag(CLIP_TAG_KEY) != null) {
-                    button = group.getChildAt(i);
-                }
+                View child = group.getChildAt(i);
+                if (child.getTag(CLIP_TAG_KEY) != null) button = child;
+                if (child.getTag() == ClipPlaybackQuality.class) quality = child;
             }
+            if (ClipPlaybackQuality.enabled()) {
+                if (quality == null) {
+                    quality = ClipPlaybackQuality.button(page.getContext());
+                    quality.setTag(ClipPlaybackQuality.class);
+                    group.addView(quality, new ViewGroup.LayoutParams(dp(page.getContext(), 48), dp(page.getContext(), 48)));
+                }
+                quality.setX(page.getWidth() - dp(page.getContext(), on ? 108 : 56));
+                quality.setY(dp(page.getContext(), 5));
+            } else if (quality != null) group.removeView(quality);
             if (!on) {
                 if (button != null) {
                     group.removeView(button);

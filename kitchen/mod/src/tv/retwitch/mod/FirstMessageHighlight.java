@@ -72,6 +72,54 @@ public final class FirstMessageHighlight {
         }
     }
 
+    /** Twitch's current viewer/room eligibility, consumed by a confirmed send (join-time USERSTATE has no nonce). */
+    static final class OwnFirst {
+        private String viewer = "";
+        private final Map<String, Boolean> rooms = new LinkedHashMap<String, Boolean>() {
+            @Override protected boolean removeEldestEntry(Map.Entry<String, Boolean> entry) { return size() > 64; }
+        };
+
+        synchronized void update(String room, String account, boolean first) {
+            if (!first) {
+                if (Boolean.TRUE.equals(rooms.get(room))) rooms.remove(room);
+                return;
+            }
+            if (account.isEmpty()) return;
+            if (!viewer.equals(account)) {
+                rooms.clear();
+                viewer = account;
+            }
+            // The same server state may be delivered again after the send was acknowledged.
+            if (!rooms.containsKey(room)) rooms.put(room, true);
+        }
+
+        synchronized boolean claim(String room, String account) {
+            if (!viewer.equals(account) || !Boolean.TRUE.equals(rooms.get(room))) return false;
+            rooms.put(room, false);
+            return true;
+        }
+    }
+
+    private static final OwnFirst OWN = new OwnFirst();
+
+    static void eligibility(String room, boolean first) {
+        OWN.update(room, first ? TwitchAuth.getUserId() : "", first);
+    }
+
+    /** ChannelMessageUpdated carries the accepted server id and the nonce of the local echo. */
+    public static void onOwnConfirmed(Object room, String nonce, String id) {
+        try {
+            if (room == null || nonce == null || nonce.isEmpty() || id == null || id.isEmpty()
+                    || !Toggles.on(Toggles.FIRST_MESSAGE)) return;
+            if (OWN.claim(room.toString(), TwitchAuth.getUserId())) {
+                IDS.add(nonce);
+                IDS.add(id);
+            }
+        } catch (Throwable t) {
+            CrashReporter.report(TAG, "mark own first message", t);
+        }
+    }
+
     /** Injected at the entry of the message row bind with its model, before the text bind. Never throws. */
     public static void onRowBind(Object row) {
         rowFirst = false;

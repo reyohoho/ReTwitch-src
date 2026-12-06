@@ -24,8 +24,8 @@ import java.util.List;
 final class LoggedOut {
 
     private static final String TAG = "RTLoggedOut";
-    private static final String LOGIN = "tv.twitch.android.login.LoginActivity";
-    private static final String LANDING = "tv.twitch.android.feature.viewer.landing.ViewerLandingActivity";
+    static final String LOGIN = "tv.twitch.android.login.LoginActivity";
+    static final String LANDING = "tv.twitch.android.feature.viewer.landing.ViewerLandingActivity";
     private static final int BUTTON_TAG_KEY = 0x7e700d64;
     private static final int SETTINGS_TAG_KEY = 0x7e700d65;
 

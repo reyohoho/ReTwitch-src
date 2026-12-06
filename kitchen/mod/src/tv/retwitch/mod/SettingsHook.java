@@ -482,6 +482,7 @@ public final class SettingsHook {
         s.toggle(Toggles.SUB_VODS);
         s.toggle(Toggles.NO_AUTOPLAY);
         s.toggle(Toggles.SKIP_UP_NEXT);
+        s.group(Toggles.CLIP_QUALITY, () -> ClipPlaybackQuality.setting(s));
         s.section(t("Кнопки перемотки", "Seek buttons"));
         // Any number of seconds (reyohoho/ReTwitch-src#38): the buttons draw it as digits.
         s.markNew("0.5.37-beta").number(t("Перемотка назад, с", "Seek back, s"), PlayerSettings.getSeekBackSeconds(),
@@ -587,10 +588,17 @@ public final class SettingsHook {
         s.strip(t("Ники не латиницей", "Non-Latin nicks"), t("Если ник написан кириллицей, иероглифами...", "When a nick is in Cyrillic, kanji..."),
                 Strings.nameFormats(), ChatSettings.getNameFormat(), false, i -> ChatSettings.setNameFormat(c, i));
         s.section(Strings.sectionChatInput());
+        s.group(Toggles.CHANNEL_DROPS, () -> s.action(t("Посмотреть Drops канала", "View channel Drops"),
+                t("Награды последнего открытого канала", "Rewards for the last channel you opened"), () -> ChannelDrops.show(s.context)));
         s.toggle(Toggles.LATENCY_HINT);
         s.group(Toggles.POINTS_BALANCE_LANDSCAPE, () -> s.toggle(Toggles.POINTS_BALANCE_UNDER_ICON));
         s.section(t("Выделение", "Emphasis"));
         s.toggle(Toggles.CHAT_ALTERNATING);
+        s.toggle(Toggles.COMPACT_CHAT_ROWS);
+        s.markNew("0.5.52-beta").compare(t("GIF во весь штатный размер", "GIF at its original size"),
+                t("GIF с выбранным размером", "GIF at the selected size")).numericSlider(
+                t("Размер GIF Twitch", "Twitch GIF size"), new int[]{10, 25, 50, 75, 100}, "%", ChatSettings::getGifScale,
+                100, percent -> ChatSettings.setGifScale(c, percent));
         s.toggle(Toggles.COLORED_ME);
         s.toggle(Toggles.FIRST_MESSAGE);
     }
@@ -703,6 +711,7 @@ public final class SettingsHook {
         s.toggle(Toggles.ROBOTTY_HISTORY);
         s.toggle(Toggles.REPLY_THREADS);
         s.toggle(Toggles.SWIPE_REPLY);
+        s.toggle(Toggles.SWIPE_PASTE);
         s.toggle(Toggles.SKIP_CHAT_RULES);
         s.section(t("Ссылки", "Links"));
         s.toggle(Toggles.NO_LINK_DISCLAIMER);
@@ -871,9 +880,10 @@ public final class SettingsHook {
         s.markNew("0.5.27-beta").choice(t("Вид страницы канала", "Channel page type"),
                 new String[]{t("Как решит Twitch", "As Twitch decides"), t("Нативная", "Native"), "React Native"},
                 LandingSettings.getChannelPageMode(), true, i -> LandingSettings.setChannelPageMode(c, i));
-        if (android.os.Build.VERSION.SDK_INT >= 31) {
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
             s.section(t("Цвета", "Colours"));
-            s.group(Toggles.SYSTEM_PALETTE, () -> PalettePicker.row(s));
+            s.toggle(Toggles.BLACK_BACKGROUND);
+            if (android.os.Build.VERSION.SDK_INT >= 31) s.group(Toggles.SYSTEM_PALETTE, () -> PalettePicker.row(s));
         }
         s.section(Strings.sectionAppIcon());
         s.markNew("0.4.17-alpha").icons(Strings.appIconLabel(), Strings.appIconModes(), AppIcon.DRAWABLES, AppIcon.current(c),
@@ -942,7 +952,7 @@ public final class SettingsHook {
         s.toggle(Toggles.HIDE_PORTRAIT_CHAT_INPUT);
         s.toggle(Toggles.HIDE_LANDSCAPE_CHAT_INPUT);
         s.toggle(Toggles.HIDE_ONE_CHAT_INPUT);
-        s.toggle(Toggles.HIDE_CHAT_RESTRICTIONS);
+        s.group(Toggles.HIDE_CHAT_RESTRICTIONS, () -> s.toggle(Toggles.CHAT_MODE_INDICATOR));
     }
 
     private static void hideHomePage(SettingsScreen s) {
@@ -985,6 +995,7 @@ public final class SettingsHook {
         final Context c = s.context;
         s.shortcut(t("Скрыть на главной", "Hide on Home"), SettingsHook::hideHomePage);
         s.section(t("Запуск и навигация", "Startup and navigation"));
+        s.toggle(Toggles.HOME_LONG_PRESS_SETTINGS);
         s.markNew("0.5.42-beta")
                 .note(t("Скрытая вкладка уступает место главной. Ссылки по-прежнему открывают свой экран.",
                         "Hidden tabs fall back to Home. Links still open their own destination."))

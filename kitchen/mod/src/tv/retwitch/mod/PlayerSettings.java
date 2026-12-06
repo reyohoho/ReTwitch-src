@@ -137,6 +137,17 @@ public final class PlayerSettings {
                 Math.max(1, Math.min(999, seconds))).apply();
     }
 
+    static int clipHeight() {
+        try {
+            int height = getInt("clip_height", 0);
+            return height >= -1 ? height : 0;
+        } catch (ClassCastException e) { return 0; }
+    }
+
+    static void setClipHeight(Context context, int height) {
+        prefs(context).edit().putInt("clip_height", height).apply();
+    }
+
     private static int getInt(String key, int fallback) {
         Context context = AppContext.get();
         return context == null ? fallback : prefs(context).getInt(key, fallback);
