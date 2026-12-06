@@ -28,6 +28,7 @@ val retwitchDarkIconPatch = resourcePatch(
     description = "Launcher icon choice and dark splash screen.",
 ) {
     compatibleWith(twitchCompatibility)
+    dependsOn(retwitchSystemPaletteResources)
 
     execute {
         try {

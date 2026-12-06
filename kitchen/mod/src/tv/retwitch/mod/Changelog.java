@@ -13,6 +13,9 @@ import android.text.TextUtils;
 public final class Changelog {
 
     private static final String[][] ENTRIES = {
+            {"0.5.54-beta",
+                    "Ползунок размера мини-плеера сохраняет тот процент, который показывает, в том числе размер, выбранный щипком",
+                    "The mini player size slider saves the percentage it shows, including sizes chosen with a pinch"},
             {"0.5.53-beta",
                     "В настройках жестов плеера можно сохранить размер мини-плеера, выбранный щипком или ползунком. Размер переносится с резервной копией\n"
                             + "В плеере появилась опция не ставить видео на паузу, когда другое приложение включает звук. Android по-прежнему может приглушить или отключить звук\n"

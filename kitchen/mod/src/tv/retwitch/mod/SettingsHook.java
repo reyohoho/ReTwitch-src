@@ -399,7 +399,10 @@ public final class SettingsHook {
                 labels[i] = widths[i] + "%";
                 if (saved > 0 && (selected == 0 || Math.abs(widths[i] - saved) < Math.abs(widths[selected] - saved))) selected = i;
             }
-            if (saved > 0) labels[selected] = saved + "%";
+            if (saved > 0) {
+                widths[selected] = saved;
+                labels[selected] = saved + "%";
+            }
             s.markNew("0.5.53-beta").compare(t("Штатный размер мини-плеера", "Default mini player size"),
                     t("Мини-плеер выбранной ширины", "Mini player at the selected width"))
                     .slider(t("Ширина мини-плеера", "Mini player width"), labels, selected, false, value -> {
