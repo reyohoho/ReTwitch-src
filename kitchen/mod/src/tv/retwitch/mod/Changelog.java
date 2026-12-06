@@ -13,6 +13,9 @@ import android.text.TextUtils;
 public final class Changelog {
 
     private static final String[][] ENTRIES = {
+            {"0.5.56-beta",
+                    "Переход ко времени в видео учитывает цифры, введённые с клавиатуры, без дополнительного нажатия на поле",
+                    "Skip to time now uses values typed with the keyboard without an extra tap on the input field"},
             {"0.5.55-beta",
                     "Убрана лишняя строка поиска на экране обновлений, открытом из диалога или уведомления\n"
                             + "Ширину мини-плеера можно ввести точно в процентах. В окне есть сброс, отмена и сохранение",

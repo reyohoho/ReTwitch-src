@@ -120,6 +120,29 @@ val retwitchVodPlayerPatch = bytecodePatch(
             )
         }
 
+        vodPart("typed seek time") {
+            val picker = "Landroid/widget/NumberPicker;"
+            val dialog = "Ltv/twitch/android/shared/player/overlay/seekable/SeekToDialogFragment;"
+            fun reads(method: Method): List<Int> {
+                val code = method.implementation?.instructions?.toList().orEmpty()
+                return code.indices.filter { i ->
+                    val call = (code[i] as? ReferenceInstruction)?.reference as? MethodReference
+                    val field = (code.getOrNull(i - 1) as? ReferenceInstruction)?.reference as? FieldReference
+                    call?.definingClass == picker && call.name == "getValue" &&
+                        code[i].opcode == Opcode.INVOKE_VIRTUAL &&
+                        code.getOrNull(i - 1)?.opcode == Opcode.IGET_OBJECT &&
+                        field?.definingClass == dialog && field.type == picker
+                }
+            }
+            val target = mutableOf(methods.single { reads(it).size == 3 })
+            // NumberPicker commits typed text on focus loss, but Twitch's Go button does not take focus.
+            reads(target).sortedDescending().forEach { index ->
+                val reg = (target.getInstruction(index) as FiveRegisterInstruction).registerC
+                target.addInstructions(index, "invoke-virtual/range {v$reg .. v$reg}, $picker->clearFocus()V")
+            }
+            println("[ReTwitch] typed seek time: 3 pickers commit before Go")
+        }
+
         vodPart("seek buttons") {
             // `const vN, -10|30` right before `Integer.valueOf(vN)`: the per-tap seconds.
             fun sites(code: List<com.android.tools.smali.dexlib2.iface.instruction.Instruction>) = code.indices.filter { i ->
