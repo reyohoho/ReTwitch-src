@@ -50,11 +50,11 @@ waiting for a stream,ждёт эфира,esperando un stream,AutoRecord.java:171
 Channels: %d · checked every minute,Каналов: %d · проверка раз в минуту,Canales: %d · se comprueba cada minuto,AutoRecord.java:175
 %s of %s,%s из %s,%s de %s,BoostyGoal.java:148
 Home,Главная,Inicio,BottomTabs.java:43 QuickSetup.java:193 SettingsHook.java:199
-Browse,Просмотр,Explorar,BottomTabs.java:43 SettingsHook.java:1024
+Browse,Просмотр,Explorar,BottomTabs.java:43 SettingsHook.java:1034
 Create,Создать,Crear,BottomTabs.java:44
-Activity,Активность,Actividad,BottomTabs.java:44 SettingsHook.java:1024
-Profile,Профиль,Perfil,BottomTabs.java:44 SettingsHook.java:1024
-Bottom bar button order,Порядок кнопок нижней панели,Orden de los botones de la barra inferior,BottomTabs.java:54 SettingsHook.java:1039
+Activity,Активность,Actividad,BottomTabs.java:44 SettingsHook.java:1034
+Profile,Профиль,Perfil,BottomTabs.java:44 SettingsHook.java:1034
+Bottom bar button order,Порядок кнопок нижней панели,Orden de los botones de la barra inferior,BottomTabs.java:54 SettingsHook.java:1049
 Loading...,Загрузка...,Cargando...,ChannelDrops.java:63
 Drops inventory,Инвентарь Drops,Inventario de Drops,ChannelDrops.java:64
 Open chat settings on a live channel,Откройте настройки чата на трансляции,Abre los ajustes del chat en un canal en directo,ChannelDrops.java:70
@@ -69,7 +69,7 @@ Completed %d of %d,Завершено %d из %d,Completados: %d de %d,ChannelDr
 There are no active Drops on this channel,На канале сейчас нет активных Drops,Este canal no tiene Drops activos,ChannelDrops.java:186
 Copy and send,Копировать и отправить,Copiar y enviar,ChatCopySend.java:46 SettingsPreview.java:1857
 No chat input here: the message was only copied,Нет поля ввода чата - сообщение только скопировано,Aquí no hay campo de entrada del chat: el mensaje solo se ha copiado,ChatCopySend.java:145
-Moderation,Модерация,Moderación,ChatModActions.java:138 ChatModActions.java:225 SettingsHook.java:568 SettingsPreview.java:1837
+Moderation,Модерация,Moderación,ChatModActions.java:138 ChatModActions.java:225 SettingsHook.java:578 SettingsPreview.java:1837
 Message deleted,Сообщение удалено,Mensaje eliminado,ChatModActions.java:229
 %s unbanned,%s разбанен,%s desbaneado,ChatModActions.java:235
 Delete message,Удалить сообщение,Eliminar mensaje,ChatModActions.java:244 SettingsPreview.java:1840
@@ -156,7 +156,7 @@ Once a day,Раз в день,Una vez al día,ModUpdate.java:634
 Download first from,Сначала скачивать с,Descargar primero desde,ModUpdate.java:637
 New messages: %d,Новых сообщений: %d,Mensajes nuevos: %d,NewMessages.java:87 SettingsPreview.java:821
 Sort offline channels,Сортировка неактивных каналов,Ordenar canales sin conexión,OfflineChannelSort.java:146 Toggles.java:799
-As in Twitch,Как в Twitch,Como en Twitch,OfflineChannelSort.java:147 SettingsHook.java:1034 SettingsHook.java:1044 Strings.java:1166 Strings.java:1240
+As in Twitch,Как в Twitch,Como en Twitch,OfflineChannelSort.java:147 SettingsHook.java:1044 SettingsHook.java:1054 Strings.java:1166 Strings.java:1240
 Most watched on this device,Чаще смотрю на этом устройстве,Más vistos en este dispositivo,OfflineChannelSort.java:148
 Least watched on this device,Реже смотрю на этом устройстве,Menos vistos en este dispositivo,OfflineChannelSort.java:149
 A to Z,По алфавиту,De la A a la Z,OfflineChannelSort.java:150
@@ -196,7 +196,7 @@ A handier chat,Удобный чат,Un chat más cómodo,QuickSetup.java:160
 Player,Плеер,Reproductor,QuickSetup.java:169 Strings.java:780
 "Highest quality on Wi-Fi right away, brightness and volume by swiping the edges in full screen, swipe to full screen, a frozen stream restarts itself","Сразу максимальное качество по Wi-Fi, яркость и громкость свайпом по краям в полном экране, свайп в полный экран, перезапуск зависшего стрима","Máxima calidad en Wi-Fi desde el inicio, brillo y volumen deslizando por los bordes en pantalla completa, deslizar para pantalla completa, un stream congelado se reinicia solo",QuickSetup.java:170
 Highest quality on Wi-Fi,Максимальное качество по Wi-Fi,Máxima calidad en Wi-Fi,QuickSetup.java:175
-Stream proxy,Прокси трансляций,Proxy de stream,QuickSetup.java:185 SettingsHook.java:1062
+Stream proxy,Прокси трансляций,Proxy de stream,QuickSetup.java:185 SettingsHook.java:1072
 "From Russia Twitch serves only transcodes up to 720p, the source quality (1080p and up) comes through a proxy. The mod checks the ReYohoho proxies and picks one that works","Из России Twitch отдаёт только транскоды до 720p, исходное качество (1080p и выше) приходит через прокси. Мод сам проверит прокси ReYohoho и выберет работающий","Desde Rusia, Twitch solo ofrece transcodificaciones de hasta 720p; la calidad original (1080p o más) llega a través de un proxy. El mod comprueba los proxies de ReYohoho y elige uno que funcione",QuickSetup.java:186
 ReYohoho proxy,Прокси ReYohoho,Proxy de ReYohoho,QuickSetup.java:191
 "Choose Following at startup, a compact Live feed or more information about channels.","Выберите стартовую вкладку «Отслеживаемое», компактную ленту или дополнительные сведения о каналах.","Elige si abrir «Siguiendo» al iniciar, usar la lista compacta en «En directo» o ver más información sobre los canales.",QuickSetup.java:194
@@ -303,7 +303,7 @@ VOD and clip downloads,Скачивание видео и клипов,Descarga 
 Folders,Папки,Carpetas,RecordSettings.java:139
 Stream recordings,Записи эфиров,Grabaciones de streams,RecordSettings.java:140
 Videos (VODs),Видео (VOD),Vídeos (VODs),RecordSettings.java:141
-Clips,Клипы,Clips,RecordSettings.java:142 SettingsHook.java:1023 SettingsPreview.java:1465
+Clips,Клипы,Clips,RecordSettings.java:142 SettingsHook.java:1033 SettingsPreview.java:1465
 Recordings,Записи,Grabaciones,RecordSettings.java:144 RecordSettings.java:146
 "Stream recordings and downloaded videos: continue, watch with the chat, delete","Записи трансляций и скачанные видео: продолжить, смотреть с чатом, удалить","Grabaciones de streams y vídeos descargados: continuar, ver con el chat, eliminar",RecordSettings.java:166
 running %d,идёт %d,en curso %d,RecordSettings.java:171
@@ -331,7 +331,7 @@ The file is gone or nothing plays it,Файл удалён или его неч�
 Watch with the chat,Смотреть с чатом,Ver con el chat,RecordSettings.java:329
 Watch,Смотреть,Ver,RecordSettings.java:329
 Open in the phone's player,Открыть в плеере телефона,Abrir en el reproductor del teléfono,RecordSettings.java:332
-Delete,Удалить,Eliminar,RecordSettings.java:334 RecordSettings.java:349 SettingsHook.java:1150
+Delete,Удалить,Eliminar,RecordSettings.java:334 RecordSettings.java:349 SettingsHook.java:1160
 Delete the recording?,Удалить запись?,¿Eliminar la grabación?,RecordSettings.java:345
 """%s"", %s. The file and its chat are deleted from the phone.","«%s», %s. Файл и чат удалятся с телефона.","«%s», %s. El archivo y su chat se eliminarán del teléfono.",RecordSettings.java:346
 "Android refused to delete the file: delete it in Files, in Downloads","Android не дал удалить файл: удалите его в «Файлах», в Загрузках","Android no permitió eliminar el archivo: elimínalo en Archivos, en Downloads",RecordSettings.java:351
@@ -379,7 +379,7 @@ News / support the development,Новости / поддержать разра�
 Website,Сайт,Sitio web,SettingsHook.java:188
 Hide elements,Скрыть элементы,Ocultar elementos,SettingsHook.java:195
 "Twitch buttons, tabs, chat elements and banners","Кнопки, вкладки, части чата и баннеры Twitch","Botones, pestañas, elementos del chat y banners de Twitch",SettingsHook.java:196
-Watching,Просмотр,Reproducción,SettingsHook.java:198 SettingsHook.java:501 SettingsHook.java:851
+Watching,Просмотр,Reproducción,SettingsHook.java:198 SettingsHook.java:511 SettingsHook.java:861
 "Tabs, Following, Live","Вкладки, Отслеживаемое, В эфире","Pestañas, Siguiendo y En directo",SettingsHook.java:200
 Ads,Реклама,Anuncios,SettingsHook.java:201
 "Quality, buttons, gestures, sound","Качество, кнопки, жесты, звук","Calidad, botones, gestos y sonido",SettingsHook.java:203
@@ -411,7 +411,7 @@ Ads stitched into the stream,Вшитая в поток реклама,Anuncios 
 The app starts video and audio ads by itself,Приложение само запускает видео- и аудиоролики,La aplicación reproduce anuncios de vídeo y audio automáticamente,SettingsHook.java:285
 These ads don't start,Эти ролики не запускаются,Estos anuncios no se reproducen,SettingsHook.java:286
 Ads the app plays itself,"Ролики, которые запускает само приложение",Anuncios que reproduce la propia aplicación,SettingsHook.java:287
-Hide promotional banners,Скрыть рекламные баннеры,Ocultar banners promocionales,SettingsHook.java:290 SettingsHook.java:854
+Hide promotional banners,Скрыть рекламные баннеры,Ocultar banners promocionales,SettingsHook.java:290 SettingsHook.java:864
 Advanced,Дополнительно,Avanzado,SettingsHook.java:291
 Which player the mod tells Twitch it is when requesting a stream. Change it only if ads get through.,"Какой плеер мод называет Twitch, запрашивая стрим. Менять стоит, только если реклама прорывается.",Qué reproductor indica el mod a Twitch al solicitar un stream. Cámbialo solo si se siguen mostrando anuncios.,SettingsHook.java:292
 Player type,Тип плеера,Tipo de reproductor,SettingsHook.java:294
@@ -422,15 +422,15 @@ Playback,Воспроизведение,Reproducción,SettingsHook.java:309
 %d s,%d с,%d s,SettingsHook.java:313
 After,Через сколько,Después,SettingsHook.java:316 Strings.java:996
 How long to wait before restarting,Сколько ждать загрузку перед перезапуском,Cuánto esperar antes de reiniciar,SettingsHook.java:316
-More,Разделы,Más,SettingsHook.java:323 SettingsScreen.java:1876
+More,Разделы,Más,SettingsHook.java:323 SettingsScreen.java:1893
 Add buttons and readouts,Добавить кнопки и показатели,Añadir botones e indicadores,SettingsHook.java:324
 "Reload, timer, stats","Перезагрузка, таймер, статистика","Recarga, temporizador y estadísticas",SettingsHook.java:324
-Hide player elements,Скрыть элементы плеера,Ocultar elementos del reproductor,SettingsHook.java:326 SettingsHook.java:852
+Hide player elements,Скрыть элементы плеера,Ocultar elementos del reproductor,SettingsHook.java:326 SettingsHook.java:862
 Gestures,Жесты,Gestos,SettingsHook.java:327
 "Brightness, volume, fullscreen","Яркость, громкость, полный экран","Brillo, volumen y pantalla completa",SettingsHook.java:327
 Fullscreen,Полный экран,Pantalla completa,SettingsHook.java:329
 "Camera cutout, ambilight, chat width","Вырез камеры, ambilight, ширина чата","Recorte de la cámara, iluminación ambiental y ancho del chat",SettingsHook.java:329
-Sound,Звук,Sonido,SettingsHook.java:331 SettingsHook.java:659 SettingsHook.java:662 Toggles.java:505
+Sound,Звук,Sonido,SettingsHook.java:331 SettingsHook.java:669 SettingsHook.java:672 Toggles.java:505
 Compressor and filters,Компрессор и фильтры,Compresor y filtros,SettingsHook.java:331
 Danmaku,Данмаку,Danmaku,SettingsHook.java:332 Toggles.java:219
 Chat flying over the video,Чат летит поверх видео,Mensajes del chat superpuestos al vídeo,SettingsHook.java:332
@@ -448,205 +448,205 @@ Right now,Прямо сейчас,En este momento,SettingsHook.java:367
 Reload the player,Перезагрузить плеер,Recargar el reproductor,SettingsHook.java:370
 Stop the timer,Остановить таймер,Detener el temporizador,SettingsHook.java:373
 Start the timer,Запустить таймер,Iniciar el temporizador,SettingsHook.java:373
-Mini player,Мини-плеер,Minirreproductor,SettingsHook.java:390 SettingsHook.java:927
+Mini player,Мини-плеер,Minirreproductor,SettingsHook.java:390 SettingsHook.java:937
 Twitch default,Как в Twitch,Predeterminado de Twitch,SettingsHook.java:396 Strings.java:490
-Default mini player size,Штатный размер мини-плеера,Tamaño predeterminado del minirreproductor,SettingsHook.java:403
-Mini player at the selected width,Мини-плеер выбранной ширины,Minirreproductor con el ancho elegido,SettingsHook.java:404
-Mini player width,Ширина мини-плеера,Ancho del minirreproductor,SettingsHook.java:405
-Reset size,Сбросить размер,Restablecer tamaño,SettingsHook.java:409
-Restore Twitch's default size,Вернуть размер Twitch,Volver al tamaño predeterminado de Twitch,SettingsHook.java:409
-Video under the camera cutout,Видео под вырезом камеры,Vídeo debajo del recorte de la cámara,SettingsHook.java:416
-"Edge to edge, including the strip by the camera","На весь экран, включая полосу у камеры","De borde a borde, incluida la franja junto a la cámara",SettingsHook.java:417
-Side chat,Боковой чат,Chat lateral,SettingsHook.java:420
-Draggable divider,Перетаскиваемая граница,Divisor arrastrable,SettingsHook.java:421
-Drag the line between the player and chat,Тяните границу между плеером и чатом,Arrastra la línea entre el reproductor y el chat,SettingsHook.java:422
-Chat width,Ширина чата,Ancho del chat,SettingsHook.java:425
-%d px · Side chat width in landscape,%d пкс · Ширина бокового чата в альбомном режиме,%d px · Ancho del chat lateral en horizontal,SettingsHook.java:428
-"Chat width, px","Ширина чата, пкс","Ancho del chat, px",SettingsHook.java:430 TheatreDividerHook.java:1087
-Chat background over the video,Фон чата поверх видео,Fondo del chat sobre el vídeo,SettingsHook.java:442
-Filters,Фильтры,Filtros,SettingsHook.java:453 Strings.java:1182
-"They work with or without the compressor. The limiter tames screams and alerts: the higher, the lower the ceiling.","Работают и вместе с компрессором, и без него. Лимитер срезает крики и алерты: чем больше, тем ниже потолок.","Funcionan con o sin el compresor. El limitador suaviza los gritos y las alertas: cuanto mayor sea el valor, más bajo será el límite de volumen.",SettingsHook.java:465
-Speed,Скорость,Velocidad,SettingsHook.java:482 SettingsHook.java:697 Toggles.java:521
-Video area,Сколько видео занимает,Área del vídeo,SettingsHook.java:483
-Text size,Размер текста,Tamaño del texto,SettingsHook.java:484 SettingsHook.java:599
-Opacity,Непрозрачность,Opacidad,SettingsHook.java:485
-Hide clip buttons,Скрыть кнопки на клипах,Ocultar los botones de los clips,SettingsHook.java:497
-Video lists,Списки видео,Listas de vídeos,SettingsHook.java:498
-Seek buttons,Кнопки перемотки,Botones de avance y retroceso,SettingsHook.java:506
-"Seek back, s","Перемотка назад, с","Retroceder, s",SettingsHook.java:508
-"Seek forward, s","Перемотка вперёд, с","Avanzar, s",SettingsHook.java:510
-"Notification back, s","В уведомлении назад, с","Notificación de retroceder, s",SettingsHook.java:513
-"Notification forward, s","В уведомлении вперёд, с","Notificación de avanzar, s",SettingsHook.java:516
-Picture in picture,Картинка в картинке,Imagen en imagen,SettingsHook.java:519
-"PiP back, s","В PiP назад, с","Retroceder en PiP, s",SettingsHook.java:522
-"PiP forward, s","В PiP вперёд, с","Avanzar en PiP, s",SettingsHook.java:524
-Player buttons,Кнопки на плеере,Botones del reproductor,SettingsHook.java:526
-Chat replay,Повтор чата,Repetición del chat,SettingsHook.java:529
-Look,Внешний вид,Aspecto,SettingsHook.java:558
-"Text size, time, alternating rows","Размер текста, время, чередование","Tamaño del texto, hora y filas alternas",SettingsHook.java:558
-Badges and nicks,Значки и ники,Emblemas y nombres públicos,SettingsHook.java:560
-"Other clients' badges, paints","Значки других клиентов, раскраски",Emblemas y colores de otros clientes,SettingsHook.java:560
-"Highlight, vibration, your own words","Подсветка, вибрация, свои слова","Resaltado, vibración y palabras personalizadas",SettingsHook.java:562
-Hide chat elements,Скрыть элементы чата,Ocultar elementos del chat,SettingsHook.java:564 SettingsHook.java:853
-Message filters and blocklists,Фильтры сообщений и чёрные списки,Filtros de mensajes y listas de bloqueo,SettingsHook.java:565 SettingsHook.java:862
-"Speed, scrolling, deleted, links","Скорость, прокрутка, удалённые, ссылки","Velocidad, desplazamiento, mensajes eliminados y enlaces",SettingsHook.java:566
-"Mod logs, AutoMod, chat clears","Мод-логи, AutoMod, очистка чата","Registros de moderación, AutoMod y limpieza del chat",SettingsHook.java:568
-"Exact size, %","Точный размер, %","Tamaño exacto, %",SettingsHook.java:603
-Message time,Время сообщений,Hora de los mensajes,SettingsHook.java:606
-Non-Latin nicks,Ники не латиницей,Nombres públicos no latinos,SettingsHook.java:608
-"When a nick is in Cyrillic, kanji...","Если ник написан кириллицей, иероглифами...","Cuando un nombre público está escrito en cirílico, kanji...",SettingsHook.java:608
-View channel Drops,Посмотреть Drops канала,Ver los Drops del canal,SettingsHook.java:611
-Rewards for the last channel you opened,Награды последнего открытого канала,Recompensas del último canal que abriste,SettingsHook.java:612
-Emphasis,Выделение,Resaltado,SettingsHook.java:615
-GIF at its original size,GIF во весь штатный размер,GIF en su tamaño original,SettingsHook.java:618
-GIF at the selected size,GIF с выбранным размером,GIF en el tamaño elegido,SettingsHook.java:619
-Twitch GIF size,Размер GIF Twitch,Tamaño de los GIF de Twitch,SettingsHook.java:620
-ReYohoho badge,Значок ReYohoho,Emblema de ReYohoho,SettingsHook.java:628
-On people using RTE or ReTwitch,"У тех, кто пользуется RTE или ReTwitch",Para usuarios de RTE o ReTwitch,SettingsHook.java:629
-Nick paints,Раскраска ников,Colores de nombre público,SettingsHook.java:631
-Coloured nicks of RTE and 7TV users,Цветные ники пользователей RTE и 7TV,Nombres públicos coloreados de usuarios de RTE y 7TV,SettingsHook.java:632
-Other clients' badges,Значки других клиентов,Emblema de otros clientes,SettingsHook.java:635
-Highlight,Подсветка,Resaltar,SettingsHook.java:649
-Messages with your @nick,Сообщения с вашим @ником,Mensajes que contienen tu @nombre,SettingsHook.java:649
-Colour,Цвет,Color,SettingsHook.java:651 SettingsHook.java:718
-Vibration,Вибрация,Vibración,SettingsHook.java:653
-When you're mentioned,Когда вас упомянули,Cuando te mencionan,SettingsHook.java:653
-"Length, ms","Длительность, мс","Duración, ms",SettingsHook.java:655
-When you're mentioned: the notification sound,Когда вас упомянули: звук уведомления,Cuando te mencionan: el sonido de notificación,SettingsHook.java:659
-Volume,Громкость,Volumen,SettingsHook.java:664
-Your own words and nicks,Свои слова и ники,Tus propias palabras y nombres públicos,SettingsHook.java:670 Strings.java:515
-As mentions,Как упоминания,Como las menciones,SettingsHook.java:674
-Your words' colour,Цвет своих слов,Color de tus palabras,SettingsHook.java:676
-Hide in chat,Скрыть в чате,Ocultar en el chat,SettingsHook.java:682
-Blocklists,Чёрные списки,Listas de bloqueo,SettingsHook.java:685
-"In a fast chat rows can jerk and overlap, better leave it off.","На быстром чате возможны рывки и наезд строк, лучше не включать.",En un chat rápido las filas pueden dar tirones y solaparse; es mejor dejarlo desactivado.,SettingsHook.java:701
-Scrolling,Прокрутка,Desplazamiento,SettingsHook.java:706
-New messages take chat back down while you read higher up,"Новые сообщения возвращают чат вниз, пока вы читаете выше",Los mensajes nuevos desplazan el chat hacia abajo mientras lees mensajes anteriores,SettingsHook.java:707
-Autoscroll only works near the bottom,Автопрокрутка работает только у конца,El desplazamiento automático solo funciona cerca del final,SettingsHook.java:708 Toggles.java:1298
-Keep scroll position,Не сбрасывать прокрутку,Mantener posición de desplazamiento,SettingsHook.java:709
-Chat stays put while you read higher up,"Чат не уезжает вниз, пока вы читаете выше",El chat permanece en su sitio mientras lees mensajes anteriores,SettingsHook.java:709
-How to show them,Как показывать,Cómo mostrarlos,SettingsHook.java:715
-Strength,Насыщенность,Intensidad,SettingsHook.java:720
-Conveniences,Удобства,Comodidades,SettingsHook.java:723
-You have to tap the points chest yourself,Сундук с баллами нужно нажимать вручную,Tienes que pulsar manualmente el cofre de puntos,SettingsHook.java:724
-Points are claimed by themselves,Баллы собираются сами,Los puntos se reclaman automáticamente,SettingsHook.java:725
-Claim channel points,Собирать баллы канала,Reclamar puntos del canal,SettingsHook.java:726
-Taps the chest for you,Нажимает на сундук за вас,Pulsa el cofre por ti,SettingsHook.java:726
-Links,Ссылки,Enlaces,SettingsHook.java:736
-Emote sources,Откуда брать эмоуты,Fuentes de emotes,SettingsHook.java:768
-In the 7TV sections,В разделах 7TV,En las secciones de 7TV,SettingsHook.java:776
-In chat,В чате,En el chat,SettingsHook.java:778
-"Size, dp","Размер, dp","Tamaño, dp",SettingsHook.java:779
-Changing the quality clears the emote cache.,Смена качества сбрасывает кэш эмоутов.,Cambiar la calidad borra la caché de emotes.,SettingsHook.java:780
-Image quality,Качество картинок,Calidad de imagen,SettingsHook.java:781
-Modifiers,Модификаторы,Modificadores,SettingsHook.java:783
-w! h! v! c! ffzX change the next emote,w! h! v! c! ffzX меняют соседний эмоут,w! h! v! c! ffzX cambia el siguiente emote,SettingsHook.java:784
-Card on tap,Карточка по нажатию,Tarjeta al tocar,SettingsHook.java:787
-"Tapping a 7TV, BTTV or FFZ emote shows where it's from","Нажатие на эмоут 7TV, BTTV или FFZ покажет, откуда он","Al tocar un emote de 7TV, BTTV o FFZ, se muestra su procedencia",SettingsHook.java:787
-Emote panel,Панель эмоутов,Panel de emotes,SettingsHook.java:789
-Backspace,Кнопка стирания,Retroceso,SettingsHook.java:796
-What the panel's button deletes,Что удаляет кнопка в панели,Qué elimina el botón del panel,SettingsHook.java:796
-Typing,Набор текста,Escritura,SettingsHook.java:799
-Suggestions without a colon,Подсказки без двоеточия,Sugerencias sin dos puntos,SettingsHook.java:800
-Emotes are suggested as soon as you type,"Эмоуты предлагаются сразу, как начнёте печатать",Los emotes se sugieren en cuanto empiezas a escribir,SettingsHook.java:801
-Loading,Загрузка,Carga,SettingsHook.java:804
-Through the ReYohoho proxy,Через прокси ReYohoho,A través del proxy de ReYohoho,SettingsHook.java:805
-If emotes won't load directly,Если эмоуты не грузятся напрямую,Si los emotes no se cargan directamente,SettingsHook.java:805
-BTTV as WEBP,BTTV в WEBP,BTTV en formato WEBP,SettingsHook.java:807
-Less traffic,Меньше трафика,Menor consumo de datos,SettingsHook.java:807
-Clear the cache,Очистить кэш,Borrar la caché,SettingsHook.java:809
-Image,Картинка,Imagen,SettingsHook.java:826
-"Images are fetched by the RTE emote proxy. Without it the site behind a chat link sees your IP, and some sites don't open from Russia. With the emote proxy off in Emotes, previews go direct.","Картинки качает прокси эмоутов RTE. Без него сайт по ссылке из чата видит ваш IP, а часть сайтов из России не открывается. Если прокси выключен в разделе «Эмоуты», превью идут напрямую.","Las imágenes se descargan a través del proxy de emotes de RTE. Sin él, el sitio web al que se accede a través del enlace del chat ve tu IP, y algunos sitios web de Rusia no se abren. Si el proxy está desactivado en la sección «Emotes», las vistas previas se muestran directamente.",SettingsHook.java:835
-Through the proxy,Через прокси,A través del proxy,SettingsHook.java:839
-Don't show sites your IP,Не показывать сайтам ваш IP,No muestra tu IP a sitios web,SettingsHook.java:839
-Turn a switch on to hide an element. Turn it off to bring it back.,"Включите переключатель, чтобы скрыть элемент. Выключите, чтобы вернуть его.",Activa un interruptor para ocultar el elemento. Desactívalo para volver a mostrarlo.,SettingsHook.java:845
-Home and channels,Главная и каналы,Inicio y canales,SettingsHook.java:847
-Hide on Home,Скрыть на главной,Ocultar en Inicio,SettingsHook.java:848 SettingsHook.java:1016
-"Bottom bar, Following, Live","Нижнее меню, Отслеживаемое, В эфире","Barra inferior, Siguiendo, En directo",SettingsHook.java:848
-Hide on clips,Скрыть на клипах,Ocultar en los clips,SettingsHook.java:849
-"Avatar, reactions and clip buttons","Аватар, реакции и кнопки клипа","Avatar, reacciones y botones del clip",SettingsHook.java:849
-Hide on channel pages,Скрыть на странице канала,Ocultar en la página del canal,SettingsHook.java:850
-"Subscriptions, videos and recommendations","Подписки, записи и рекомендации","Suscripciones, vídeos y recomendaciones",SettingsHook.java:850
-"Buttons, mini player and gear menu","Кнопки, мини-плеер и меню шестерёнки","Botones, minirreproductor y menú de ajustes",SettingsHook.java:852
-"Header, banners, input and messages","Шапка, баннеры, ввод и сообщения","Cabecera, banners, campo de texto y mensajes",SettingsHook.java:853
-Twitch offers and the cookie dialog,Предложения Twitch и окно cookie,Ofertas de Twitch y aviso de cookies,SettingsHook.java:854
-"Title, buttons, leaders","Заголовок, кнопки, лидеры","Título, botones y clasificación",SettingsHook.java:859
-Pins and banners,Закрепы и баннеры,Mensajes fijados y banners,SettingsHook.java:860
-Everything above the messages,"Всё, что висит над сообщениями",Todo lo que aparece encima de los mensajes,SettingsHook.java:860
-"Bits, channel points and the input field","Кнопка Bits, баллы канала и строка ввода","Bits, puntos de canal y campo de texto",SettingsHook.java:861
-"Bots, announcements, words and users","Боты, объявления, слова и пользователи","Bots, anuncios, palabras y usuarios",SettingsHook.java:863
-Hide buttons,Скрыть кнопки,Ocultar botones,SettingsHook.java:882
-Hide channel sections,Скрыть разделы канала,Ocultar secciones del canal,SettingsHook.java:889
-Channel page,Страница канала,Página del canal,SettingsHook.java:899
-Channel page type,Вид страницы канала,Tipo de página del canal,SettingsHook.java:900
-As Twitch decides,Как решит Twitch,Como decida Twitch,SettingsHook.java:901
-Native,Нативная,Nativa,SettingsHook.java:901
-Colours,Цвета,Colores,SettingsHook.java:904
-Hide on the player,Скрыть на плеере,Ocultar en el reproductor,SettingsHook.java:919
-Options sheet (the gear),Шторка «Параметры» (шестерёнка),Panel «Opciones» (engranaje),SettingsHook.java:921
-"With all of them hidden, the gear goes too","Если скрыть всё, пропадёт и шестерёнка","Si se ocultan todas, el engranaje también desaparece",SettingsHook.java:923
-Vertical view,Вертикальный вид,Vista vertical,SettingsHook.java:924 SettingsPreview.java:493
-Whole header,Шапка целиком,Encabezado completo,SettingsHook.java:940
-"With nothing left in the row, the header goes by itself","Если убрать всё из строки, шапка скроется сама","Si no queda nada en la fila, el encabezado también se oculta",SettingsHook.java:940
-Hide in the header,Скрыть в шапке,Ocultar en el encabezado,SettingsHook.java:942
-Hide in chat replay,Скрыть в повторе чата,Ocultar en la repetición del chat,SettingsHook.java:944
-Pinned messages,Закреплённые сообщения,Mensajes fijados,SettingsHook.java:951
-Streamer and mod pins,Закрепы стримера и модераторов,Mensajes fijados por el streamer y los moderadores,SettingsHook.java:954
-Hide banners,Скрыть баннеры,Ocultar banners,SettingsHook.java:956
-Hide,Скрыть,Ocultar,SettingsHook.java:966 Strings.java:1208
-Bottom menu: hide,Нижнее меню: скрыть,Ocultar menú inferior,SettingsHook.java:979
-Home header: hide,Шапка главной: скрыть,Encabezado de Inicio: ocultar,SettingsHook.java:984
-Hide in Following,Скрыть в «Отслеживаемом»,Ocultar en Siguiendo,SettingsHook.java:988
-Hide on the Live tab,Скрыть во вкладке «В эфире»,Ocultar en la pestaña En directo,SettingsHook.java:997
-Hide in Browse,Скрыть в «Просмотре»,Ocultar en Explorar,SettingsHook.java:1003
-Hide inside a category,Скрыть внутри категории,Ocultar dentro de una categoría,SettingsHook.java:1007
-Startup and navigation,Запуск и навигация,Inicio y navegación,SettingsHook.java:1017
-Hidden tabs fall back to Home. Links still open their own destination.,Скрытая вкладка уступает место главной. Ссылки по-прежнему открывают свой экран.,"Si la pestaña está oculta, se abre Inicio. Los enlaces siguen abriendo su destino.",SettingsHook.java:1020
-Launch tab,Стартовая вкладка,Pestaña de inicio,SettingsHook.java:1022
-Where to start the app,Что открыть при запуске,Qué mostrar al abrir la aplicación,SettingsHook.java:1022
-Following,Отслеживаемое,Siguiendo,SettingsHook.java:1023 SettingsHook.java:1041 SettingsPreview.java:1465
-Live,В эфире,En directo,SettingsHook.java:1023 SettingsHook.java:1054 SettingsPreview.java:1465 SettingsPreview.java:1486
-"Twitch keeps the home and other screens outside the player in portrait. Auto-rotate follows the system's auto-rotate (when it's off, the screen stays as you turned it with the system's button). Keep as is leaves the home the way you left the stream and doesn't turn it until you open a stream.","Twitch держит главную и другие экраны вне плеера в портрете. «По автоповороту» - как системный автоповорот (выключен - экран остаётся, как вы его повернули кнопкой системы). «Не менять» - главная остаётся в той ориентации, в которой вы вышли из стрима, и не поворачивается, пока не откроете стрим.","Twitch mantiene la pantalla de inicio y otras pantallas fuera del reproductor en modo vertical. «Rotación automática» sigue la rotación automática del sistema (cuando está desactivada, la pantalla permanece como la dejaste al girarla con el botón del sistema). «No cambiar» deja la pantalla de inicio como estaba cuando saliste del stream y no la gira hasta que abras un stream.",SettingsHook.java:1026
-Home rotation,Поворот главной,Rotación de inicio,SettingsHook.java:1032
-Don't drop landscape after a stream,Не сбрасывать горизонтальный режим после стрима,No salir del modo horizontal después de un stream,SettingsHook.java:1033
-Auto-rotate,По автоповороту,Rotación automática,SettingsHook.java:1034
-Keep as is,Не менять,No cambiar,SettingsHook.java:1034
-Default button order,Обычный порядок кнопок,Orden predeterminado de los botones,SettingsHook.java:1037
-Buttons in your chosen positions,Кнопки на выбранных местах,Botones en las posiciones elegidas,SettingsHook.java:1038
-Drag a button by its handle,Перетащите кнопку за маркер справа,Arrastra un botón por su asa,SettingsHook.java:1040
-Live channel previews,Превью каналов в эфире,Vistas previas de canales en directo,SettingsHook.java:1043
-Medium,Средние,Medianas,SettingsHook.java:1044
-Large,Крупные,Grande,SettingsHook.java:1044 Strings.java:1085
-Stream previews,Превью стримов,Vistas previas de streams,SettingsHook.java:1052
-Proxy,Прокси,Proxy,SettingsHook.java:1061
-A proxy helps when Twitch is slow or unreachable. It doesn't remove ads: the Ads section does.,"Прокси нужен, когда Twitch медленный или недоступен. Рекламу убирает не он, а блокировка из раздела «Реклама».",Un proxy ayuda cuando Twitch funciona lento o no está disponible. No elimina los anuncios: para eso está la sección Anuncios.,SettingsHook.java:1064
-Access,Доступ,Acceso,SettingsHook.java:1066
-Search history,История поиска,Historial de búsqueda,SettingsHook.java:1074
-"A file with all settings, favorites included","Файл со всеми настройками, включая избранное","Un archivo con todos los ajustes, incluidos los favoritos",SettingsHook.java:1087
-Replaces the current mod settings,Заменит текущие настройки мода,Sustituye los ajustes actuales del mod,SettingsHook.java:1089
-Reset,Сброс,Restablecer,SettingsHook.java:1092 Strings.java:352 Strings.java:451
-Favorite emotes and chat offsets stay,Избранные эмоуты и смещения чата останутся,Se conservan los emotes favoritos y los desfases del chat,SettingsHook.java:1093
-own files: %d,своих файлов: %d,archivos propios: %d,SettingsHook.java:1108
-Mod language,Язык мода,Idioma del mod,SettingsHook.java:1123
-ReTwitch settings language,Язык настроек ReTwitch,Idioma de los ajustes de ReTwitch,SettingsHook.java:1123
-Translate on the website,Перевести на сайте,Traducir en la web,SettingsHook.java:1132
-"A handy editor: search, string checks, accepted strings go into the next mod version","Удобный редактор: поиск, проверка строк, принятое попадёт в следующую версию мода","Un editor cómodo: búsqueda, revisión de las cadenas; lo aceptado entra en la siguiente versión del mod",SettingsHook.java:1133
-Translations in the mod,Переводы в моде,Traducciones del mod,SettingsHook.java:1137
-%d of %d strings,%d из %d строк,%d de %d textos,SettingsHook.java:1139
-Your files,Ваши файлы,Tus archivos,SettingsHook.java:1144
-Strings: %d · on this phone only,Строк: %d · только на этом телефоне,Textos: %d · solo en este teléfono,SettingsHook.java:1146
-Share the file,Поделиться файлом,Compartir el archivo,SettingsHook.java:1150
-Files,Файлы,Archivos,SettingsHook.java:1162
-Download a file to translate,Скачать файл для перевода,Descargar un archivo para traducir,SettingsHook.java:1163
-"English, Russian and the translation side by side, for Google Sheets or Excel","Английский, русский и перевод рядом, для Google Таблиц или Excel","Inglés, ruso y la traducción uno al lado del otro, para Google Sheets o Excel",SettingsHook.java:1164
-Load your translation,Загрузить свой перевод,Cargar tu traducción,SettingsHook.java:1167
-"A new language or fixes to one, works right away","Новый язык или правки к старому, работает сразу",Un idioma nuevo o correcciones a uno existente; funciona al momento,SettingsHook.java:1168
-"A loaded file works on this phone only and wins over the mod's translation. To get the translation into the mod, upload the file on the website (“Translate on the website” above) or share it with the developer: the button is at your language under “Your files”.","Загруженный файл работает только на этом телефоне и сильнее перевода в моде. Чтобы перевод попал в мод, загрузите файл на сайте («Перевести на сайте» выше) или поделитесь им с разработчиком: кнопка у вашего языка в «Ваших файлах».","Un archivo cargado solo funciona en este teléfono y tiene prioridad sobre la traducción del mod. Para que la traducción llegue al mod, sube el archivo en la web («Traducir en la web», arriba) o compártelo con el desarrollador: el botón está junto a tu idioma en «Tus archivos».",SettingsHook.java:1170
-Logs for reports,Логи для отчётов,Registros para informes,SettingsHook.java:1180
-Checks,Проверки,Comprobaciones,SettingsHook.java:1203
-Firebase registration status,Статус регистрации в Firebase,Estado del registro en Firebase,SettingsHook.java:1204
-Check that crash reports get sent,Проверить отправку отчётов о падениях,Comprobar que se envían los informes de fallos,SettingsHook.java:1205
-For the brave,Для смелых,Para los más atrevidos,SettingsHook.java:1206
+Default mini player size,Штатный размер мини-плеера,Tamaño predeterminado del minirreproductor,SettingsHook.java:406 SettingsHook.java:412
+Mini player at the selected width,Мини-плеер выбранной ширины,Minirreproductor con el ancho elegido,SettingsHook.java:407 SettingsHook.java:413
+Mini player width,Ширина мини-плеера,Ancho del minirreproductor,SettingsHook.java:408
+"Exact width, %","Точная ширина, %","Anchura exacta, %",SettingsHook.java:414
+0 - Twitch default,0 - как в Twitch,0 - Predeterminado de Twitch,SettingsHook.java:415
+Video under the camera cutout,Видео под вырезом камеры,Vídeo debajo del recorte de la cámara,SettingsHook.java:426
+"Edge to edge, including the strip by the camera","На весь экран, включая полосу у камеры","De borde a borde, incluida la franja junto a la cámara",SettingsHook.java:427
+Side chat,Боковой чат,Chat lateral,SettingsHook.java:430
+Draggable divider,Перетаскиваемая граница,Divisor arrastrable,SettingsHook.java:431
+Drag the line between the player and chat,Тяните границу между плеером и чатом,Arrastra la línea entre el reproductor y el chat,SettingsHook.java:432
+Chat width,Ширина чата,Ancho del chat,SettingsHook.java:435
+%d px · Side chat width in landscape,%d пкс · Ширина бокового чата в альбомном режиме,%d px · Ancho del chat lateral en horizontal,SettingsHook.java:438
+"Chat width, px","Ширина чата, пкс","Ancho del chat, px",SettingsHook.java:440 TheatreDividerHook.java:1087
+Chat background over the video,Фон чата поверх видео,Fondo del chat sobre el vídeo,SettingsHook.java:452
+Filters,Фильтры,Filtros,SettingsHook.java:463 Strings.java:1182
+"They work with or without the compressor. The limiter tames screams and alerts: the higher, the lower the ceiling.","Работают и вместе с компрессором, и без него. Лимитер срезает крики и алерты: чем больше, тем ниже потолок.","Funcionan con o sin el compresor. El limitador suaviza los gritos y las alertas: cuanto mayor sea el valor, más bajo será el límite de volumen.",SettingsHook.java:475
+Speed,Скорость,Velocidad,SettingsHook.java:492 SettingsHook.java:707 Toggles.java:521
+Video area,Сколько видео занимает,Área del vídeo,SettingsHook.java:493
+Text size,Размер текста,Tamaño del texto,SettingsHook.java:494 SettingsHook.java:609
+Opacity,Непрозрачность,Opacidad,SettingsHook.java:495
+Hide clip buttons,Скрыть кнопки на клипах,Ocultar los botones de los clips,SettingsHook.java:507
+Video lists,Списки видео,Listas de vídeos,SettingsHook.java:508
+Seek buttons,Кнопки перемотки,Botones de avance y retroceso,SettingsHook.java:516
+"Seek back, s","Перемотка назад, с","Retroceder, s",SettingsHook.java:518
+"Seek forward, s","Перемотка вперёд, с","Avanzar, s",SettingsHook.java:520
+"Notification back, s","В уведомлении назад, с","Notificación de retroceder, s",SettingsHook.java:523
+"Notification forward, s","В уведомлении вперёд, с","Notificación de avanzar, s",SettingsHook.java:526
+Picture in picture,Картинка в картинке,Imagen en imagen,SettingsHook.java:529
+"PiP back, s","В PiP назад, с","Retroceder en PiP, s",SettingsHook.java:532
+"PiP forward, s","В PiP вперёд, с","Avanzar en PiP, s",SettingsHook.java:534
+Player buttons,Кнопки на плеере,Botones del reproductor,SettingsHook.java:536
+Chat replay,Повтор чата,Repetición del chat,SettingsHook.java:539
+Look,Внешний вид,Aspecto,SettingsHook.java:568
+"Text size, time, alternating rows","Размер текста, время, чередование","Tamaño del texto, hora y filas alternas",SettingsHook.java:568
+Badges and nicks,Значки и ники,Emblemas y nombres públicos,SettingsHook.java:570
+"Other clients' badges, paints","Значки других клиентов, раскраски",Emblemas y colores de otros clientes,SettingsHook.java:570
+"Highlight, vibration, your own words","Подсветка, вибрация, свои слова","Resaltado, vibración y palabras personalizadas",SettingsHook.java:572
+Hide chat elements,Скрыть элементы чата,Ocultar elementos del chat,SettingsHook.java:574 SettingsHook.java:863
+Message filters and blocklists,Фильтры сообщений и чёрные списки,Filtros de mensajes y listas de bloqueo,SettingsHook.java:575 SettingsHook.java:872
+"Speed, scrolling, deleted, links","Скорость, прокрутка, удалённые, ссылки","Velocidad, desplazamiento, mensajes eliminados y enlaces",SettingsHook.java:576
+"Mod logs, AutoMod, chat clears","Мод-логи, AutoMod, очистка чата","Registros de moderación, AutoMod y limpieza del chat",SettingsHook.java:578
+"Exact size, %","Точный размер, %","Tamaño exacto, %",SettingsHook.java:613
+Message time,Время сообщений,Hora de los mensajes,SettingsHook.java:616
+Non-Latin nicks,Ники не латиницей,Nombres públicos no latinos,SettingsHook.java:618
+"When a nick is in Cyrillic, kanji...","Если ник написан кириллицей, иероглифами...","Cuando un nombre público está escrito en cirílico, kanji...",SettingsHook.java:618
+View channel Drops,Посмотреть Drops канала,Ver los Drops del canal,SettingsHook.java:621
+Rewards for the last channel you opened,Награды последнего открытого канала,Recompensas del último canal que abriste,SettingsHook.java:622
+Emphasis,Выделение,Resaltado,SettingsHook.java:625
+GIF at its original size,GIF во весь штатный размер,GIF en su tamaño original,SettingsHook.java:628
+GIF at the selected size,GIF с выбранным размером,GIF en el tamaño elegido,SettingsHook.java:629
+Twitch GIF size,Размер GIF Twitch,Tamaño de los GIF de Twitch,SettingsHook.java:630
+ReYohoho badge,Значок ReYohoho,Emblema de ReYohoho,SettingsHook.java:638
+On people using RTE or ReTwitch,"У тех, кто пользуется RTE или ReTwitch",Para usuarios de RTE o ReTwitch,SettingsHook.java:639
+Nick paints,Раскраска ников,Colores de nombre público,SettingsHook.java:641
+Coloured nicks of RTE and 7TV users,Цветные ники пользователей RTE и 7TV,Nombres públicos coloreados de usuarios de RTE y 7TV,SettingsHook.java:642
+Other clients' badges,Значки других клиентов,Emblema de otros clientes,SettingsHook.java:645
+Highlight,Подсветка,Resaltar,SettingsHook.java:659
+Messages with your @nick,Сообщения с вашим @ником,Mensajes que contienen tu @nombre,SettingsHook.java:659
+Colour,Цвет,Color,SettingsHook.java:661 SettingsHook.java:728
+Vibration,Вибрация,Vibración,SettingsHook.java:663
+When you're mentioned,Когда вас упомянули,Cuando te mencionan,SettingsHook.java:663
+"Length, ms","Длительность, мс","Duración, ms",SettingsHook.java:665
+When you're mentioned: the notification sound,Когда вас упомянули: звук уведомления,Cuando te mencionan: el sonido de notificación,SettingsHook.java:669
+Volume,Громкость,Volumen,SettingsHook.java:674
+Your own words and nicks,Свои слова и ники,Tus propias palabras y nombres públicos,SettingsHook.java:680 Strings.java:515
+As mentions,Как упоминания,Como las menciones,SettingsHook.java:684
+Your words' colour,Цвет своих слов,Color de tus palabras,SettingsHook.java:686
+Hide in chat,Скрыть в чате,Ocultar en el chat,SettingsHook.java:692
+Blocklists,Чёрные списки,Listas de bloqueo,SettingsHook.java:695
+"In a fast chat rows can jerk and overlap, better leave it off.","На быстром чате возможны рывки и наезд строк, лучше не включать.",En un chat rápido las filas pueden dar tirones y solaparse; es mejor dejarlo desactivado.,SettingsHook.java:711
+Scrolling,Прокрутка,Desplazamiento,SettingsHook.java:716
+New messages take chat back down while you read higher up,"Новые сообщения возвращают чат вниз, пока вы читаете выше",Los mensajes nuevos desplazan el chat hacia abajo mientras lees mensajes anteriores,SettingsHook.java:717
+Autoscroll only works near the bottom,Автопрокрутка работает только у конца,El desplazamiento automático solo funciona cerca del final,SettingsHook.java:718 Toggles.java:1298
+Keep scroll position,Не сбрасывать прокрутку,Mantener posición de desplazamiento,SettingsHook.java:719
+Chat stays put while you read higher up,"Чат не уезжает вниз, пока вы читаете выше",El chat permanece en su sitio mientras lees mensajes anteriores,SettingsHook.java:719
+How to show them,Как показывать,Cómo mostrarlos,SettingsHook.java:725
+Strength,Насыщенность,Intensidad,SettingsHook.java:730
+Conveniences,Удобства,Comodidades,SettingsHook.java:733
+You have to tap the points chest yourself,Сундук с баллами нужно нажимать вручную,Tienes que pulsar manualmente el cofre de puntos,SettingsHook.java:734
+Points are claimed by themselves,Баллы собираются сами,Los puntos se reclaman automáticamente,SettingsHook.java:735
+Claim channel points,Собирать баллы канала,Reclamar puntos del canal,SettingsHook.java:736
+Taps the chest for you,Нажимает на сундук за вас,Pulsa el cofre por ti,SettingsHook.java:736
+Links,Ссылки,Enlaces,SettingsHook.java:746
+Emote sources,Откуда брать эмоуты,Fuentes de emotes,SettingsHook.java:778
+In the 7TV sections,В разделах 7TV,En las secciones de 7TV,SettingsHook.java:786
+In chat,В чате,En el chat,SettingsHook.java:788
+"Size, dp","Размер, dp","Tamaño, dp",SettingsHook.java:789
+Changing the quality clears the emote cache.,Смена качества сбрасывает кэш эмоутов.,Cambiar la calidad borra la caché de emotes.,SettingsHook.java:790
+Image quality,Качество картинок,Calidad de imagen,SettingsHook.java:791
+Modifiers,Модификаторы,Modificadores,SettingsHook.java:793
+w! h! v! c! ffzX change the next emote,w! h! v! c! ffzX меняют соседний эмоут,w! h! v! c! ffzX cambia el siguiente emote,SettingsHook.java:794
+Card on tap,Карточка по нажатию,Tarjeta al tocar,SettingsHook.java:797
+"Tapping a 7TV, BTTV or FFZ emote shows where it's from","Нажатие на эмоут 7TV, BTTV или FFZ покажет, откуда он","Al tocar un emote de 7TV, BTTV o FFZ, se muestra su procedencia",SettingsHook.java:797
+Emote panel,Панель эмоутов,Panel de emotes,SettingsHook.java:799
+Backspace,Кнопка стирания,Retroceso,SettingsHook.java:806
+What the panel's button deletes,Что удаляет кнопка в панели,Qué elimina el botón del panel,SettingsHook.java:806
+Typing,Набор текста,Escritura,SettingsHook.java:809
+Suggestions without a colon,Подсказки без двоеточия,Sugerencias sin dos puntos,SettingsHook.java:810
+Emotes are suggested as soon as you type,"Эмоуты предлагаются сразу, как начнёте печатать",Los emotes se sugieren en cuanto empiezas a escribir,SettingsHook.java:811
+Loading,Загрузка,Carga,SettingsHook.java:814
+Through the ReYohoho proxy,Через прокси ReYohoho,A través del proxy de ReYohoho,SettingsHook.java:815
+If emotes won't load directly,Если эмоуты не грузятся напрямую,Si los emotes no se cargan directamente,SettingsHook.java:815
+BTTV as WEBP,BTTV в WEBP,BTTV en formato WEBP,SettingsHook.java:817
+Less traffic,Меньше трафика,Menor consumo de datos,SettingsHook.java:817
+Clear the cache,Очистить кэш,Borrar la caché,SettingsHook.java:819
+Image,Картинка,Imagen,SettingsHook.java:836
+"Images are fetched by the RTE emote proxy. Without it the site behind a chat link sees your IP, and some sites don't open from Russia. With the emote proxy off in Emotes, previews go direct.","Картинки качает прокси эмоутов RTE. Без него сайт по ссылке из чата видит ваш IP, а часть сайтов из России не открывается. Если прокси выключен в разделе «Эмоуты», превью идут напрямую.","Las imágenes se descargan a través del proxy de emotes de RTE. Sin él, el sitio web al que se accede a través del enlace del chat ve tu IP, y algunos sitios web de Rusia no se abren. Si el proxy está desactivado en la sección «Emotes», las vistas previas se muestran directamente.",SettingsHook.java:845
+Through the proxy,Через прокси,A través del proxy,SettingsHook.java:849
+Don't show sites your IP,Не показывать сайтам ваш IP,No muestra tu IP a sitios web,SettingsHook.java:849
+Turn a switch on to hide an element. Turn it off to bring it back.,"Включите переключатель, чтобы скрыть элемент. Выключите, чтобы вернуть его.",Activa un interruptor para ocultar el elemento. Desactívalo para volver a mostrarlo.,SettingsHook.java:855
+Home and channels,Главная и каналы,Inicio y canales,SettingsHook.java:857
+Hide on Home,Скрыть на главной,Ocultar en Inicio,SettingsHook.java:858 SettingsHook.java:1026
+"Bottom bar, Following, Live","Нижнее меню, Отслеживаемое, В эфире","Barra inferior, Siguiendo, En directo",SettingsHook.java:858
+Hide on clips,Скрыть на клипах,Ocultar en los clips,SettingsHook.java:859
+"Avatar, reactions and clip buttons","Аватар, реакции и кнопки клипа","Avatar, reacciones y botones del clip",SettingsHook.java:859
+Hide on channel pages,Скрыть на странице канала,Ocultar en la página del canal,SettingsHook.java:860
+"Subscriptions, videos and recommendations","Подписки, записи и рекомендации","Suscripciones, vídeos y recomendaciones",SettingsHook.java:860
+"Buttons, mini player and gear menu","Кнопки, мини-плеер и меню шестерёнки","Botones, minirreproductor y menú de ajustes",SettingsHook.java:862
+"Header, banners, input and messages","Шапка, баннеры, ввод и сообщения","Cabecera, banners, campo de texto y mensajes",SettingsHook.java:863
+Twitch offers and the cookie dialog,Предложения Twitch и окно cookie,Ofertas de Twitch y aviso de cookies,SettingsHook.java:864
+"Title, buttons, leaders","Заголовок, кнопки, лидеры","Título, botones y clasificación",SettingsHook.java:869
+Pins and banners,Закрепы и баннеры,Mensajes fijados y banners,SettingsHook.java:870
+Everything above the messages,"Всё, что висит над сообщениями",Todo lo que aparece encima de los mensajes,SettingsHook.java:870
+"Bits, channel points and the input field","Кнопка Bits, баллы канала и строка ввода","Bits, puntos de canal y campo de texto",SettingsHook.java:871
+"Bots, announcements, words and users","Боты, объявления, слова и пользователи","Bots, anuncios, palabras y usuarios",SettingsHook.java:873
+Hide buttons,Скрыть кнопки,Ocultar botones,SettingsHook.java:892
+Hide channel sections,Скрыть разделы канала,Ocultar secciones del canal,SettingsHook.java:899
+Channel page,Страница канала,Página del canal,SettingsHook.java:909
+Channel page type,Вид страницы канала,Tipo de página del canal,SettingsHook.java:910
+As Twitch decides,Как решит Twitch,Como decida Twitch,SettingsHook.java:911
+Native,Нативная,Nativa,SettingsHook.java:911
+Colours,Цвета,Colores,SettingsHook.java:914
+Hide on the player,Скрыть на плеере,Ocultar en el reproductor,SettingsHook.java:929
+Options sheet (the gear),Шторка «Параметры» (шестерёнка),Panel «Opciones» (engranaje),SettingsHook.java:931
+"With all of them hidden, the gear goes too","Если скрыть всё, пропадёт и шестерёнка","Si se ocultan todas, el engranaje también desaparece",SettingsHook.java:933
+Vertical view,Вертикальный вид,Vista vertical,SettingsHook.java:934 SettingsPreview.java:493
+Whole header,Шапка целиком,Encabezado completo,SettingsHook.java:950
+"With nothing left in the row, the header goes by itself","Если убрать всё из строки, шапка скроется сама","Si no queda nada en la fila, el encabezado también se oculta",SettingsHook.java:950
+Hide in the header,Скрыть в шапке,Ocultar en el encabezado,SettingsHook.java:952
+Hide in chat replay,Скрыть в повторе чата,Ocultar en la repetición del chat,SettingsHook.java:954
+Pinned messages,Закреплённые сообщения,Mensajes fijados,SettingsHook.java:961
+Streamer and mod pins,Закрепы стримера и модераторов,Mensajes fijados por el streamer y los moderadores,SettingsHook.java:964
+Hide banners,Скрыть баннеры,Ocultar banners,SettingsHook.java:966
+Hide,Скрыть,Ocultar,SettingsHook.java:976 Strings.java:1208
+Bottom menu: hide,Нижнее меню: скрыть,Ocultar menú inferior,SettingsHook.java:989
+Home header: hide,Шапка главной: скрыть,Encabezado de Inicio: ocultar,SettingsHook.java:994
+Hide in Following,Скрыть в «Отслеживаемом»,Ocultar en Siguiendo,SettingsHook.java:998
+Hide on the Live tab,Скрыть во вкладке «В эфире»,Ocultar en la pestaña En directo,SettingsHook.java:1007
+Hide in Browse,Скрыть в «Просмотре»,Ocultar en Explorar,SettingsHook.java:1013
+Hide inside a category,Скрыть внутри категории,Ocultar dentro de una categoría,SettingsHook.java:1017
+Startup and navigation,Запуск и навигация,Inicio y navegación,SettingsHook.java:1027
+Hidden tabs fall back to Home. Links still open their own destination.,Скрытая вкладка уступает место главной. Ссылки по-прежнему открывают свой экран.,"Si la pestaña está oculta, se abre Inicio. Los enlaces siguen abriendo su destino.",SettingsHook.java:1030
+Launch tab,Стартовая вкладка,Pestaña de inicio,SettingsHook.java:1032
+Where to start the app,Что открыть при запуске,Qué mostrar al abrir la aplicación,SettingsHook.java:1032
+Following,Отслеживаемое,Siguiendo,SettingsHook.java:1033 SettingsHook.java:1051 SettingsPreview.java:1465
+Live,В эфире,En directo,SettingsHook.java:1033 SettingsHook.java:1064 SettingsPreview.java:1465 SettingsPreview.java:1486
+"Twitch keeps the home and other screens outside the player in portrait. Auto-rotate follows the system's auto-rotate (when it's off, the screen stays as you turned it with the system's button). Keep as is leaves the home the way you left the stream and doesn't turn it until you open a stream.","Twitch держит главную и другие экраны вне плеера в портрете. «По автоповороту» - как системный автоповорот (выключен - экран остаётся, как вы его повернули кнопкой системы). «Не менять» - главная остаётся в той ориентации, в которой вы вышли из стрима, и не поворачивается, пока не откроете стрим.","Twitch mantiene la pantalla de inicio y otras pantallas fuera del reproductor en modo vertical. «Rotación automática» sigue la rotación automática del sistema (cuando está desactivada, la pantalla permanece como la dejaste al girarla con el botón del sistema). «No cambiar» deja la pantalla de inicio como estaba cuando saliste del stream y no la gira hasta que abras un stream.",SettingsHook.java:1036
+Home rotation,Поворот главной,Rotación de inicio,SettingsHook.java:1042
+Don't drop landscape after a stream,Не сбрасывать горизонтальный режим после стрима,No salir del modo horizontal después de un stream,SettingsHook.java:1043
+Auto-rotate,По автоповороту,Rotación automática,SettingsHook.java:1044
+Keep as is,Не менять,No cambiar,SettingsHook.java:1044
+Default button order,Обычный порядок кнопок,Orden predeterminado de los botones,SettingsHook.java:1047
+Buttons in your chosen positions,Кнопки на выбранных местах,Botones en las posiciones elegidas,SettingsHook.java:1048
+Drag a button by its handle,Перетащите кнопку за маркер справа,Arrastra un botón por su asa,SettingsHook.java:1050
+Live channel previews,Превью каналов в эфире,Vistas previas de canales en directo,SettingsHook.java:1053
+Medium,Средние,Medianas,SettingsHook.java:1054
+Large,Крупные,Grande,SettingsHook.java:1054 Strings.java:1085
+Stream previews,Превью стримов,Vistas previas de streams,SettingsHook.java:1062
+Proxy,Прокси,Proxy,SettingsHook.java:1071
+A proxy helps when Twitch is slow or unreachable. It doesn't remove ads: the Ads section does.,"Прокси нужен, когда Twitch медленный или недоступен. Рекламу убирает не он, а блокировка из раздела «Реклама».",Un proxy ayuda cuando Twitch funciona lento o no está disponible. No elimina los anuncios: para eso está la sección Anuncios.,SettingsHook.java:1074
+Access,Доступ,Acceso,SettingsHook.java:1076
+Search history,История поиска,Historial de búsqueda,SettingsHook.java:1084
+"A file with all settings, favorites included","Файл со всеми настройками, включая избранное","Un archivo con todos los ajustes, incluidos los favoritos",SettingsHook.java:1097
+Replaces the current mod settings,Заменит текущие настройки мода,Sustituye los ajustes actuales del mod,SettingsHook.java:1099
+Reset,Сброс,Restablecer,SettingsHook.java:1102 Strings.java:352 Strings.java:451
+Favorite emotes and chat offsets stay,Избранные эмоуты и смещения чата останутся,Se conservan los emotes favoritos y los desfases del chat,SettingsHook.java:1103
+own files: %d,своих файлов: %d,archivos propios: %d,SettingsHook.java:1118
+Mod language,Язык мода,Idioma del mod,SettingsHook.java:1133
+ReTwitch settings language,Язык настроек ReTwitch,Idioma de los ajustes de ReTwitch,SettingsHook.java:1133
+Translate on the website,Перевести на сайте,Traducir en la web,SettingsHook.java:1142
+"A handy editor: search, string checks, accepted strings go into the next mod version","Удобный редактор: поиск, проверка строк, принятое попадёт в следующую версию мода","Un editor cómodo: búsqueda, revisión de las cadenas; lo aceptado entra en la siguiente versión del mod",SettingsHook.java:1143
+Translations in the mod,Переводы в моде,Traducciones del mod,SettingsHook.java:1147
+%d of %d strings,%d из %d строк,%d de %d textos,SettingsHook.java:1149
+Your files,Ваши файлы,Tus archivos,SettingsHook.java:1154
+Strings: %d · on this phone only,Строк: %d · только на этом телефоне,Textos: %d · solo en este teléfono,SettingsHook.java:1156
+Share the file,Поделиться файлом,Compartir el archivo,SettingsHook.java:1160
+Files,Файлы,Archivos,SettingsHook.java:1172
+Download a file to translate,Скачать файл для перевода,Descargar un archivo para traducir,SettingsHook.java:1173
+"English, Russian and the translation side by side, for Google Sheets or Excel","Английский, русский и перевод рядом, для Google Таблиц или Excel","Inglés, ruso y la traducción uno al lado del otro, para Google Sheets o Excel",SettingsHook.java:1174
+Load your translation,Загрузить свой перевод,Cargar tu traducción,SettingsHook.java:1177
+"A new language or fixes to one, works right away","Новый язык или правки к старому, работает сразу",Un idioma nuevo o correcciones a uno existente; funciona al momento,SettingsHook.java:1178
+"A loaded file works on this phone only and wins over the mod's translation. To get the translation into the mod, upload the file on the website (“Translate on the website” above) or share it with the developer: the button is at your language under “Your files”.","Загруженный файл работает только на этом телефоне и сильнее перевода в моде. Чтобы перевод попал в мод, загрузите файл на сайте («Перевести на сайте» выше) или поделитесь им с разработчиком: кнопка у вашего языка в «Ваших файлах».","Un archivo cargado solo funciona en este teléfono y tiene prioridad sobre la traducción del mod. Para que la traducción llegue al mod, sube el archivo en la web («Traducir en la web», arriba) o compártelo con el desarrollador: el botón está junto a tu idioma en «Tus archivos».",SettingsHook.java:1180
+Logs for reports,Логи для отчётов,Registros para informes,SettingsHook.java:1190
+Checks,Проверки,Comprobaciones,SettingsHook.java:1213
+Firebase registration status,Статус регистрации в Firebase,Estado del registro en Firebase,SettingsHook.java:1214
+Check that crash reports get sent,Проверить отправку отчётов о падениях,Comprobar que se envían los informes de fallos,SettingsHook.java:1215
+For the brave,Для смелых,Para los más atrevidos,SettingsHook.java:1216
 An ad,Реклама,Un anuncio,SettingsPreview.java:424
 Mature content,Контент для взрослых,Contenido para adultos,SettingsPreview.java:438
 Start watching,Начать просмотр,Empezar a ver,SettingsPreview.java:440
@@ -751,14 +751,14 @@ Reply,Ответить,Responder,SettingsPreview.java:1829 SettingsPreview.java:
 Copy,Копировать,Copiar,SettingsPreview.java:1829 SettingsPreview.java:1849
 Timeout,Таймаут,Expulsión temporal,SettingsPreview.java:1840
 Unban,Снять бан,Desbanear,SettingsPreview.java:1841
-Recent searches,Недавние запросы,Búsquedas recientes,SettingsScreen.java:488
-Delete search %s,Удалить запрос %s,Eliminar la búsqueda %s,SettingsScreen.java:505
-Clear search history,Очистить историю поиска,Borrar el historial de búsqueda,SettingsScreen.java:519
-BOOSTY FUNDRAISER,СБОР НА BOOSTY,COLECTA EN BOOSTY,SettingsScreen.java:849 SettingsScreen.java:910
-Collapse,Свернуть,Contraer,SettingsScreen.java:855
-Support,Поддержать,Apoyar,SettingsScreen.java:872
-Open Boosty,Открыть Boosty,Abrir Boosty,SettingsScreen.java:929
-Enter a number from %d to %d,Введите число от %d до %d,Introduce un número entre %d y %d,SettingsScreen.java:1659
+Recent searches,Недавние запросы,Búsquedas recientes,SettingsScreen.java:494
+Delete search %s,Удалить запрос %s,Eliminar la búsqueda %s,SettingsScreen.java:511
+Clear search history,Очистить историю поиска,Borrar el historial de búsqueda,SettingsScreen.java:525
+BOOSTY FUNDRAISER,СБОР НА BOOSTY,COLECTA EN BOOSTY,SettingsScreen.java:855 SettingsScreen.java:916
+Collapse,Свернуть,Contraer,SettingsScreen.java:861
+Support,Поддержать,Apoyar,SettingsScreen.java:878
+Open Boosty,Открыть Boosty,Abrir Boosty,SettingsScreen.java:935
+Enter a number from %d to %d,Введите число от %d до %d,Introduce un número entre %d y %d,SettingsScreen.java:1676
 No sound picker,Нет выбора звуков,No hay selector de sonidos,SoundPicker.java:47
 Next stream,Следующий стрим,Stream siguiente,StreamSwitch.java:146
 Previous stream,Предыдущий стрим,Stream anterior,StreamSwitch.java:146

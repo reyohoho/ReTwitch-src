@@ -13,6 +13,11 @@ import android.text.TextUtils;
 public final class Changelog {
 
     private static final String[][] ENTRIES = {
+            {"0.5.55-beta",
+                    "Убрана лишняя строка поиска на экране обновлений, открытом из диалога или уведомления\n"
+                            + "Ширину мини-плеера можно ввести точно в процентах. В окне есть сброс, отмена и сохранение",
+                    "Removed the extra search field from the update screen opened from a dialog or notification\n"
+                            + "Mini player width can be entered as an exact percentage, with Reset, Cancel and Save"},
             {"0.5.54-beta",
                     "Ползунок размера мини-плеера сохраняет тот процент, который показывает, в том числе размер, выбранный щипком",
                     "The mini player size slider saves the percentage it shows, including sizes chosen with a pinch"},

@@ -3,6 +3,12 @@ package tv.retwitch.mod;
 /** Run with assertions enabled on the mod test classpath. */
 public final class SettingsSearchSelfCheck {
     public static void main(String[] args) {
+        for (int depth : new int[]{1, 2}) {
+            for (boolean hasQuery : new boolean[]{false, true}) {
+                assert !SettingsScreen.searchVisible(false, depth, hasQuery);
+                assert SettingsScreen.searchVisible(true, depth, hasQuery) == (depth == 1 || hasQuery);
+            }
+        }
         StringBuilder displayed = new StringBuilder(), saved = new StringBuilder();
         android.widget.SeekBar.OnSeekBarChangeListener audio = SettingsScreen.sliderChanges(true, i -> displayed.append(i), i -> saved.append(i));
         audio.onStartTrackingTouch(null);

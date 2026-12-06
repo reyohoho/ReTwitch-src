@@ -26,7 +26,7 @@ package tv.retwitch.mod;
 public final class BuildInfo {
 
     /** Human-readable mod version. The single place to bump on release. */
-    public static final String VERSION_NAME = "0.5.54-beta";
+    public static final String VERSION_NAME = "0.5.55-beta";
 
     private BuildInfo() {
     }

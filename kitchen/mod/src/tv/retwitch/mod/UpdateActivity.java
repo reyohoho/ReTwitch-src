@@ -13,7 +13,7 @@ public final class UpdateActivity extends Activity {
         if (state == null && INSTALL_READY.equals(getIntent().getAction()) && getIntent().getData() != null) {
             installHash = getIntent().getData().getSchemeSpecificPart();
         }
-        SettingsScreen.show(this, ModUpdate.title(), ModUpdate::page, this::finish);
+        SettingsScreen.show(this, ModUpdate.title(), ModUpdate::page, false, this::finish);
     }
     @Override protected void onPostResume() {
         super.onPostResume();

@@ -147,6 +147,7 @@ final class SettingsScreen {
     private boolean probing;
     private int probeNew;
     private int probeOn;
+    private final boolean searchable;
     private final FrameLayout searchBox;
     private final EditText search;
     /** Normalized search text; null while the field is empty. */
@@ -173,12 +174,12 @@ final class SettingsScreen {
     private boolean restartForced;
 
     static void show(Context context, String title, Page page) {
-        show(context, title, page, null);
+        show(context, title, page, true, null);
     }
 
-    static void show(Context context, String title, Page page, Runnable onClose) {
+    static void show(Context context, String title, Page page, boolean searchable, Runnable onClose) {
         try {
-            SettingsScreen screen = new SettingsScreen(context);
+            SettingsScreen screen = new SettingsScreen(context, searchable);
             if (onClose != null) screen.dialog.setOnDismissListener(ignored -> {
                 screen.rememberSearch();
                 onClose.run();
@@ -192,8 +193,9 @@ final class SettingsScreen {
         }
     }
 
-    private SettingsScreen(Context context) {
+    private SettingsScreen(Context context, boolean searchable) {
         this.context = context;
+        this.searchable = searchable;
         int background = themeColor(context, android.R.attr.colorBackground, 0xFF0E0E10);
         boolean dark = Color.luminance(background) < 0.5f;
         boolean dynamicColours = SystemPalette.enabled();
@@ -299,7 +301,7 @@ final class SettingsScreen {
         dialog.setContentView(root);
         dialog.setOnDismissListener(ignored -> rememberSearch());
         search.setOnFocusChangeListener((v, focused) -> {
-            if (focused && query == null && pages.size() == 1) {
+            if (searchable && focused && query == null && pages.size() == 1) {
                 render(true);
             }
         });
@@ -422,6 +424,10 @@ final class SettingsScreen {
                 .setInterpolator(new DecelerateInterpolator()).start();
     }
 
+    static boolean searchVisible(boolean enabled, int depth, boolean hasQuery) {
+        return enabled && (depth == 1 || hasQuery);
+    }
+
     void render(boolean keepScroll) {
         final int y = scroll.getScrollY();
         list.removeAllViews();
@@ -439,7 +445,7 @@ final class SettingsScreen {
         query = q.isEmpty() ? null : q.split("\\s+");
         title.setText(titles.get(titles.size() - 1));
         // Search lives on the root page only (and stays while it has text).
-        searchBox.setVisibility(pages.size() == 1 || query != null ? View.VISIBLE : View.GONE);
+        searchBox.setVisibility(searchVisible(searchable, pages.size(), query != null) ? View.VISIBLE : View.GONE);
         try {
             if (query == null) {
                 if (pages.size() == 1 && search.hasFocus() && Toggles.on(Toggles.SEARCH_HISTORY)) {
@@ -1591,13 +1597,24 @@ final class SettingsScreen {
      */
     void number(final String rowTitle, final java.util.function.IntSupplier value, final Integer def,
                 final IntSetter setter) {
+        number(rowTitle, null, value, () -> editNumber(rowTitle, value.getAsInt(), def, setter));
+    }
+
+    void number(String rowTitle, String summary, java.util.function.IntSupplier value, int min, int max, int def,
+                IntSetter setter) {
+        number(rowTitle, summary, value, () -> editRange(context, rowTitle, value.getAsInt(), min, max, def,
+                n -> { apply(() -> setter.set(n)); render(true); },
+                () -> { apply(() -> setter.set(def)); render(true); }));
+    }
+
+    private void number(String rowTitle, String summary, java.util.function.IntSupplier value, Runnable edit) {
         Extra extra = take();
-        if (skip(rowTitle, null, extra)) {
+        if (skip(rowTitle, summary, extra)) {
             return;
         }
         final TextView shown = text(String.valueOf(value.getAsInt()), 14, accentText);
         syncs.add(() -> shown.setText(String.valueOf(value.getAsInt())));
-        addRow(rowTitle, null, extra, false, shown, v -> editNumber(rowTitle, value.getAsInt(), def, setter), null, null);
+        addRow(rowTitle, summary, extra, false, shown, v -> edit.run(), null, null);
     }
 
     private void editNumber(String rowTitle, int value, Integer def, IntSetter setter) {

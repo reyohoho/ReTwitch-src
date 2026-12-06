@@ -409,8 +409,15 @@ public final class SettingsHook {
                         if (value == 0) PlayerSettings.resetMiniWidth(s.context);
                         else PlayerSettings.setMiniWidthPermille(s.context, widths[value] * 10);
                     });
-            s.action(t("Сбросить размер", "Reset size"), t("Вернуть размер Twitch", "Restore Twitch's default size"),
-                    () -> { PlayerSettings.resetMiniWidth(s.context); s.render(true); });
+            s.markNew("0.5.55-beta").compare(t("Штатный размер мини-плеера", "Default mini player size"),
+                    t("Мини-плеер выбранной ширины", "Mini player at the selected width"))
+                    .number(t("Точная ширина, %", "Exact width, %"),
+                            t("0 - как в Twitch", "0 - Twitch default"),
+                            () -> Math.max(0, Math.round(PlayerSettings.miniWidthPermille() / 10f)), 0, 100, 0,
+                            value -> {
+                                if (value == 0) PlayerSettings.resetMiniWidth(s.context);
+                                else PlayerSettings.setMiniWidthPermille(s.context, value * 10);
+                            });
         });
     }
 
