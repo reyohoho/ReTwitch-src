@@ -189,6 +189,24 @@ public final class Toggles {
             .note("Когда стрим оживёт, экран сам не включится. Перезапуск плеера время не сбрасывает.",
                     "When the stream recovers, the screen won't turn back on by itself. A player restart doesn't reset the time.")
             .asNew("0.5.38-beta");
+    public static final Toggle KEEP_PLAYING_ON_FOCUS_LOSS = new Toggle("keep_playing_on_focus_loss",
+            "Не прерывать видео", "Keep video playing", false)
+            .about("Не ставить видео на паузу, когда другое приложение включает звук",
+                    "Do not pause the video when another app starts playing audio")
+            .compare("Другое приложение включает звук - видео на паузе", "Видео продолжает идти",
+                    "Another app starts audio and the video pauses", "The video keeps playing")
+            .note("Android может приглушить или отключить звук. Звонки и системные ограничения остаются.",
+                    "Android may lower or mute the audio. Calls and system restrictions still apply.")
+            .asNew("0.5.53-beta");
+    public static final Toggle REMEMBER_MINI_SIZE = new Toggle("remember_mini_size",
+            "Запоминать размер мини-плеера", "Remember mini player size", false)
+            .about("Выбранный размер сохраняется после перезапуска и в резервной копии",
+                    "Keep the selected size after restarting and in settings backups")
+            .compare("Размер хранит только Twitch", "ReTwitch сохраняет размер, выбранный щипком или в настройках",
+                    "Only Twitch remembers the size", "ReTwitch saves the size chosen with a pinch or in settings")
+            .note("Только мини-плеер внутри приложения, не системная картинка в картинке.",
+                    "Only the mini player inside the app, not the system picture-in-picture window.")
+            .asNew("0.5.53-beta");
     public static final Toggle NORMAL_LATENCY = new Toggle("normal_latency", "Обычная задержка", "Normal latency", false)
             .about("Стабильнее на слабой сети, но стрим на несколько секунд позже",
                     "Steadier on a weak connection, a few seconds later")

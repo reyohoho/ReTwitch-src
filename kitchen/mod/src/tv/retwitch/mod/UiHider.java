@@ -1173,6 +1173,7 @@ public final class UiHider {
             LiveScreenOn.apply(activity, decor);
             for (View theatre : theatres) {
                 PlayerGestures.wrapDragArea(theatre);
+                MiniPlayerSize.apply(theatre);
                 ChatOff.apply(theatre);
             }
             navUnderKeyboard(activity, decor, theatres);

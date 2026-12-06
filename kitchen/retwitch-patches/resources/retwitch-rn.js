@@ -1299,10 +1299,10 @@
         paint('backgroundBody backgroundBase backgroundChat', 'neutral1', dark ? 900 : 50);
         paint('backgroundElevation1 backgroundAlt', 'neutral2', dark ? 800 : 10);
         paint('backgroundElevation2 backgroundFloat', 'neutral2', dark ? 800 : 0);
-        paint('backgroundAlt2 backgroundButtonSecondary backgroundPillSubtle backgroundTag', 'neutral2', dark ? 700 : 100);
+        paint('backgroundAlt2 backgroundButtonSecondary backgroundPillSubtle backgroundTag backgroundTagUnselected', 'neutral2', dark ? 700 : 100);
         paint('textBase textTag', 'neutral1', dark ? 50 : 900);
         paint('textAlt textAlt2', 'neutral2', dark ? 200 : 700);
-        paint('borderBase borderRegion', 'neutral2', dark ? 600 : 300);
+        paint('borderBase borderRegion borderTag', 'neutral2', dark ? 600 : 300);
         paint('borderInput borderToggle', 'neutral2', dark ? 400 : 600);
         paint('fillBrand backgroundBrand backgroundInputCheckboxChecked backgroundButtonIconPrimary', 'accent1', 600);
         paint('fillBrandHover backgroundButtonIconPrimaryPressed', 'accent1', 700);

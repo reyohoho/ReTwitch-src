@@ -118,7 +118,7 @@ val retwitchDarkIconPatch = resourcePatch(
                 for (i in 0 until frames.length) {
                     val frame = frames.item(i) as Element
                     if (frame.getAttribute("android:id") == "@id/splash_overlay") {
-                        frame.setAttribute("android:background", "@color/hinted_grey_1")
+                        frame.setAttribute("android:background", "@color/rt_palette_launch_background")
                     }
                 }
                 val gradients = document.getElementsByTagName("tv.twitch.android.feature.viewer.landing.SplashGradientView")

@@ -318,6 +318,7 @@ public final class SettingsHook {
                     i -> PlayerSettings.setStallSeconds(c, PlayerSettings.STALL_SECONDS[i]));
         });
         s.toggle(Toggles.NORMAL_LATENCY);
+        s.toggle(Toggles.KEEP_PLAYING_ON_FOCUS_LOSS);
         s.toggle(Toggles.SCREEN_OFF_STALLED);
         s.section(t("Разделы", "More"));
         s.nav(t("Добавить кнопки и показатели", "Add buttons and readouts"), t("Перезагрузка, таймер, статистика", "Reload, timer, stats"),
@@ -389,6 +390,25 @@ public final class SettingsHook {
         s.section(t("Мини-плеер", "Mini player"));
         s.toggle(Toggles.NO_MINI_PLAYER);
         s.toggle(Toggles.MINI_PLAYER_SWIPE_CLOSE);
+        s.group(Toggles.REMEMBER_MINI_SIZE, () -> {
+            int[] widths = {0, 33, 40, 50, 60, 70, 80, 90, 100};
+            String[] labels = new String[widths.length];
+            labels[0] = t("Как в Twitch", "Twitch default");
+            int selected = 0, saved = Math.round(PlayerSettings.miniWidthPermille() / 10f);
+            for (int i = 1; i < widths.length; i++) {
+                labels[i] = widths[i] + "%";
+                if (saved > 0 && (selected == 0 || Math.abs(widths[i] - saved) < Math.abs(widths[selected] - saved))) selected = i;
+            }
+            if (saved > 0) labels[selected] = saved + "%";
+            s.markNew("0.5.53-beta").compare(t("Штатный размер мини-плеера", "Default mini player size"),
+                    t("Мини-плеер выбранной ширины", "Mini player at the selected width"))
+                    .slider(t("Ширина мини-плеера", "Mini player width"), labels, selected, false, value -> {
+                        if (value == 0) PlayerSettings.resetMiniWidth(s.context);
+                        else PlayerSettings.setMiniWidthPermille(s.context, widths[value] * 10);
+                    });
+            s.action(t("Сбросить размер", "Reset size"), t("Вернуть размер Twitch", "Restore Twitch's default size"),
+                    () -> { PlayerSettings.resetMiniWidth(s.context); s.render(true); });
+        });
     }
 
     private static void fullscreenPage(SettingsScreen s) {

@@ -55,7 +55,7 @@ private fun nativePaletteTable(packageName: String, fixed: Boolean, black: Boole
     }
     if (black) {
         for (name in listOf("background_body", "background_base", "bottom_bar_background", "rt_palette_chat_panel",
-                "m3_sys_color_dynamic_dark_background", "m3_sys_color_dynamic_dark_surface")) {
+                "m3_sys_color_dynamic_dark_background", "m3_sys_color_dynamic_dark_surface", "rt_palette_launch_background")) {
             put(name, night, 0xff000000.toInt())
         }
         table.refreshFull()
@@ -72,7 +72,8 @@ private fun nativePaletteTable(packageName: String, fixed: Boolean, black: Boole
     roles(NEUTRAL_10, NEUTRAL_900, "background_body", "bottom_bar_background", "rt_palette_chat_panel")
     roles(NEUTRAL_0, MUTED_900, "background_base", "search_input_focused_background")
     roles(NEUTRAL_50, MUTED_800, "background_float", "background_alt", "callout_background")
-    roles(NEUTRAL_100, MUTED_700, "background_alt2")
+    roles(NEUTRAL_100, MUTED_700, "background_alt2", "rt_palette_clip_placeholder")
+    roles(NEUTRAL_900, NEUTRAL_900, "rt_palette_launch_background")
     roles(NEUTRAL_900, NEUTRAL_50, "text_base", "bottom_tab_inactive", "text_tab_item", "text_button_secondary")
     roles(MUTED_700, MUTED_200, "text_alt")
     roles(MUTED_600, MUTED_300, "text_alt_2", "data_text_subtitle", "search_input_inactive_tint")
@@ -120,7 +121,9 @@ internal val retwitchSystemPaletteResources = resourcePatch {
     execute {
         val stock = mapOf("rt_palette_chat_panel" to "@color/transparent_background",
             "rt_palette_points_shape" to "#ff5c16c5", "rt_palette_points_shadow" to "#ff772ce8",
-            "rt_palette_points_detail" to "#ffede0ff")
+            "rt_palette_points_detail" to "#ffede0ff",
+            "rt_palette_clip_placeholder" to "@color/twitch_purple_3",
+            "rt_palette_launch_background" to "@color/hinted_grey_1")
         // Morphe's PublicXmlManager assigns appended colours consecutively in values declaration order.
         val lastColor = document(get("res/values/public.xml").inputStream()).use { doc ->
             val entries = doc.getElementsByTagName("public")
@@ -167,6 +170,17 @@ internal val retwitchSystemPaletteResources = resourcePatch {
             "@color/background_button_brand")
         redirect("res/layout/subscription_product_section_actions_default.xml", "ImageView", "app:tint", "@color/twitch_purple",
             "@color/background_button_brand", "title_icon_image_view")
+        for (drawable in listOf("tag_background", "quick_action_button_background", "clip_curator_indicator")) {
+            redirect("res/drawable/$drawable.xml", "solid", "android:color", "@color/twitch_purple",
+                "@color/background_button_brand")
+        }
+        for (layout in listOf("creator_quick_action_stream_marker", "creator_quick_action_share_stream", "creator_quick_action_edit_stream_info")) {
+            redirect("res/layout/$layout.xml", "tv.twitch.android.shared.quick.action.button.QuickActionButton",
+                "app:color", "@color/twitch_purple", "@color/background_button_brand")
+        }
+        redirect("res/layout/player_metadata_view_extended.xml", "ImageView", "app:tint", "@color/twitch_purple", "@color/fill_brand")
+        redirect("res/layout/create_clip_panel.xml", "tv.twitch.android.shared.ui.elements.image.AspectRatioMaintainingNetworkImageWidget",
+            "android:background", "@color/twitch_purple_3", "@color/rt_palette_clip_placeholder", "thumbnail")
         val materialTones = mutableMapOf<String, Int>()
         val ramp = Regex("""@color/m3_ref_palette_dynamic_(neutral_variant|neutral|primary|secondary|tertiary)(\d+)""")
         document(get("res/values-v31/colors.xml").inputStream()).use { doc ->

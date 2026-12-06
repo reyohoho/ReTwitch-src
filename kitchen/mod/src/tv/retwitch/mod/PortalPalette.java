@@ -25,7 +25,7 @@ public final class PortalPalette {
         return path.equals(base) || path.startsWith(base + "/");
     }
 
-    private static String materialCss(Context c, boolean clips) {
+    static String materialCss(Context c, boolean clips) {
         String fill = hex(c, android.R.color.system_accent1_600);
         String light = hex(c, android.R.color.system_accent1_200);
         String dark = hex(c, android.R.color.system_accent1_700);
@@ -37,7 +37,13 @@ public final class PortalPalette {
                 + "--color-background-accent:var(--rt-fill)!important;--color-fill-brand:var(--rt-link)!important;"
                 + "--color-text-link:var(--rt-link)!important;--color-text-brand:var(--rt-link)!important;"
                 + "--color-border-brand:var(--rt-link)!important;--color-border-toggle-checked:var(--rt-link)!important;"
-                + "--color-background-toggle-handle-checked:var(--rt-link)!important}";
+                + "--color-background-toggle-handle-checked:var(--rt-link)!important;"
+                + "--color-background-toggle-checked:var(--rt-fill)!important;"
+                + "--color-border-toggle-checked-hover:" + dark + "!important;"
+                + "--color-border-toggle-checked-disabled:var(--color-border-toggle)!important;"
+                + "--color-background-toggle-checked-disabled:var(--color-background-alt)!important;"
+                + "--color-background-toggle-handle-checked-disabled:var(--color-background-toggle-handle)!important;"
+                + "--color-background-interactable-selected:var(--rt-fill)!important}";
         if (clips) css += ".draggable-slider-handle--purple{background-color:var(--rt-fill)!important}"
                 + ".draggable-slider__overlay--purple{border-color:var(--rt-fill)!important}"
                 + ".clip-editor-timeline-background,.draggable-slider__overlay--purple{background-color:" + light + "a6!important}"

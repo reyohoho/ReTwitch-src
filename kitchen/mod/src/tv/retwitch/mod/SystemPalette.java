@@ -155,6 +155,7 @@ public final class SystemPalette {
         if (view == null || !enabled()) return;
         try {
             Context context = view.getContext();
+            install(context);
             boolean dark = (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                     == Configuration.UI_MODE_NIGHT_YES;
             int accent = tone(context, dark ? android.R.color.system_accent1_300 : android.R.color.system_accent1_700);
@@ -191,6 +192,26 @@ public final class SystemPalette {
         } catch (Throwable e) {
             CrashReporter.report(TAG, "clip artwork colour unavailable", e);
             return original;
+        }
+    }
+
+    /** Material's fallback theme overrides annotated link spans with its own default purple. */
+    public static long materialDefaultColor(long argb) {
+        try {
+            Context context = AppContext.get();
+            if (!enabled() || context == null) return argb;
+            boolean dark = (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+            int id;
+            if (argb == 0xff6200eeL || argb == 0xff03dac6L)
+                id = dark ? android.R.color.system_accent1_300 : android.R.color.system_accent1_700;
+            else if (argb == 0xff3700b3L || argb == 0xff018786L)
+                id = dark ? android.R.color.system_accent1_400 : android.R.color.system_accent1_800;
+            else return argb;
+            return Integer.toUnsignedLong(tone(context, id));
+        } catch (Throwable t) {
+            Log.w(TAG, "Material default colour unavailable", t);
+            CrashReporter.report(TAG, "Material default colour unavailable", t);
+            return argb;
         }
     }
 

@@ -13,6 +13,15 @@ import android.text.TextUtils;
 public final class Changelog {
 
     private static final String[][] ENTRIES = {
+            {"0.5.53-beta",
+                    "В настройках жестов плеера можно сохранить размер мини-плеера, выбранный щипком или ползунком. Размер переносится с резервной копией\n"
+                            + "В плеере появилась опция не ставить видео на паузу, когда другое приложение включает звук. Android по-прежнему может приглушить или отключить звук\n"
+                            + "Тема Material You дополнена для экранов подписки, переключателей модерации и отдельных элементов клипов и запуска трансляции\n"
+                            + "Исправлено зависание между вкладками главной после картинки в картинке",
+                    "Player gesture settings can save the mini player size chosen with a pinch or slider. The size is included in settings backups\n"
+                            + "A player option keeps the video playing when another app starts audio. Android can still lower or mute the audio\n"
+                            + "Material You now covers more subscription controls, moderation switches, and clip and stream setup elements\n"
+                            + "Fixed the home screen getting stuck between tabs after picture-in-picture"},
             {"0.5.52-beta",
                     "Если фоновая загрузка выключена, ReTwitch снова предлагает новую версию при запуске даже без разрешения на уведомления. Нажатие на уведомление о готовом APK открывает системное подтверждение установки\n"
                             + "Новые резервные копии сохраняют выбранный значок приложения и язык интерфейса Twitch\n"

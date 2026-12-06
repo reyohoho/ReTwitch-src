@@ -104,7 +104,7 @@ public final class PlayerGestures {
             if (window == null
                     || !(portraitZoom || Toggles.on(Toggles.PLAYER_GESTURES) || Toggles.on(Toggles.PLAYER_GESTURES_VERTICAL)
                             || Toggles.on(Toggles.PLAYER_SWIPE_FULLSCREEN) || Toggles.on(Toggles.CHAT_PINCH_TEXT)
-                            || Toggles.on(Toggles.MINI_PLAYER_SWIPE_CLOSE))
+                            || Toggles.on(Toggles.MINI_PLAYER_SWIPE_CLOSE) || Toggles.on(Toggles.REMEMBER_MINI_SIZE))
                     || !activity.getClass().getName().startsWith("tv.twitch")) {
                 return;
             }
@@ -148,6 +148,7 @@ public final class PlayerGestures {
             if ("dispatchTouchEvent".equals(method.getName()) && args != null && args.length == 1) {
                 try {
                     MotionEvent event = (MotionEvent) args[0];
+                    MiniPlayerSize.onTouch(event);
                     if (zoom.onTouch(activity, original, event)) {
                         armed = false;
                         surface = null;

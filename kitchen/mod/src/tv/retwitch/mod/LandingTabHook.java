@@ -129,11 +129,7 @@ public final class LandingTabHook {
     static void checkPipFeed(Activity activity, View decor) {
         PipFeedWatch watch = pipExit;
         if (watch == null || watch.owner.get() != activity || watch.pending || watch.repairs >= 3) return;
-        if (!ChannelTracker.playerMinimized()) {
-            if (watch.wasMinimized) pipExit = null;
-            return;
-        }
-        watch.wasMinimized = true;
+        if (PlayerHook.theatreOpen() && !ChannelTracker.playerMinimized()) return;
         try {
             View shortView = watch.shortView(decor);
             if (shortView == null) return;
@@ -142,7 +138,8 @@ public final class LandingTabHook {
             watch.coveredAtLayout.set(watch.covered);
             decor.postDelayed(() -> {
                 watch.pending = false;
-                if (pipExit != watch || activity.isInPictureInPictureMode() || !ChannelTracker.playerMinimized()) return;
+                if (pipExit != watch || activity.isInPictureInPictureMode()
+                        || PlayerHook.theatreOpen() && !ChannelTracker.playerMinimized()) return;
                 try {
                     View current = watch.shortView(decor);
                     if (current == null) return;
@@ -157,13 +154,19 @@ public final class LandingTabHook {
                     watch.repairs++;
                     Log.i(TAG, "PiP feed repair " + watch.repairs + ": " + current.getClass().getSimpleName()
                             + " " + watch.covered.toShortString() + ", viewport " + watch.expected.toShortString());
-                    // Change only height: a width pulse also shifts the horizontal pager's active page.
+                    // Refresh horizontal Fabric bounds too; Twitch repositions its selected page on width changes.
                     surface.forceLayout();
-                    surface.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                    surface.measure(View.MeasureSpec.makeMeasureSpec(watch.shortContent ? w - 1 : w, View.MeasureSpec.EXACTLY),
                             View.MeasureSpec.makeMeasureSpec(h - 1, View.MeasureSpec.EXACTLY));
                     surface.postOnAnimation(() -> {
-                        surface.forceLayout();
-                        surface.requestLayout();
+                        try {
+                            surface.forceLayout();
+                            surface.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                                    View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
+                            surface.requestLayout();
+                        } catch (Throwable t) {
+                            watch.failed(t);
+                        }
                     });
                 } catch (Throwable t) {
                     watch.failed(t);
@@ -179,7 +182,7 @@ public final class LandingTabHook {
         WeakReference<View> surface = new WeakReference<>(null), pager = new WeakReference<>(null);
         WeakReference<View> page = new WeakReference<>(null);
         int pageIndex = -1, repairs;
-        boolean pending, wasMinimized;
+        boolean pending, shortContent;
         final Rect expected = new Rect(), covered = new Rect();
         final Rect expectedAtLayout = new Rect(), coveredAtLayout = new Rect();
         final int[] pagerLocation = new int[2], pageLocation = new int[2];
@@ -193,6 +196,7 @@ public final class LandingTabHook {
         }
 
         View shortView(View decor) throws Exception {
+            shortContent = false;
             View root = surface.get(), tabs = pager.get();
             if (root == null || tabs == null || !tabs.isAttachedToWindow() || root.getRootView() != decor) {
                 Object fragment = rnHome == null ? null : rnHome.get();
@@ -210,6 +214,14 @@ public final class LandingTabHook {
             int margin = Math.max(2, Math.round(4 * root.getResources().getDisplayMetrics().density));
             int horizontal = margin + (insets == null ? 0 : insets.getSystemWindowInsetLeft() + insets.getSystemWindowInsetRight());
             int bottom = margin + (insets == null ? 0 : insets.getSystemWindowInsetBottom());
+            if (tabs instanceof ViewGroup && ((ViewGroup) tabs).getChildCount() == 1) {
+                View content = ((ViewGroup) tabs).getChildAt(0);
+                if (content instanceof ViewGroup && shortPager(tabs.getWidth(), content.getWidth(),
+                        ((ViewGroup) content).getChildCount(), horizontal) && content.getGlobalVisibleRect(covered)) {
+                    shortContent = true;
+                    return content;
+                }
+            }
             if (shortBounds(tabs, horizontal, bottom)) return tabs;
             for (ViewParent p = tabs.getParent(); p instanceof View && p != root; p = p.getParent()) {
                 View parent = (View) p;
@@ -241,6 +253,11 @@ public final class LandingTabHook {
             // the bottom of the viewport. getGlobalVisibleRect also accounts for clipping by an ancestor.
             return clippedFeed(expected.width(), expected.bottom, covered.width(), covered.bottom, horizontal, bottom);
         }
+    }
+
+    static boolean shortPager(int viewportWidth, int contentWidth, int pages, int allowance) {
+        return viewportWidth > 0 && contentWidth > 0 && pages > 1
+                && (long) viewportWidth * pages - contentWidth > (long) allowance * pages;
     }
 
     static boolean clippedFeed(int viewportWidth, int viewportBottom, int visibleWidth, int visibleBottom,

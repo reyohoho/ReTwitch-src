@@ -112,6 +112,30 @@ val retwitchSystemPalettePatch = bytecodePatch(
         }
         println("[ReTwitch] wallpaper colours: $controls subscription controls, $bars landing bar writes")
         try {
+            val defaults = setOf(0xff6200eeL, 0xff3700b3L, 0xff03dac6L, 0xff018786L)
+            val factories = mutableListOf<MethodReference>()
+            classDefForEach { c ->
+                for (method in c.methods) {
+                    val code = method.implementation?.instructions?.toList() ?: continue
+                    if (code.mapNotNull { (it as? WideLiteralInstruction)?.wideLiteral }.toSet().containsAll(defaults) &&
+                        code.any { ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let { call ->
+                            call.name == "<init>" && call.parameterTypes.map(CharSequence::toString) == List(12) { "J" }
+                        } == true }) factories += method
+                }
+            }
+            val ref = factories.single()
+            val method = mutableClassDefBy(ref.definingClass).methods.single { it.name == ref.name && it.parameterTypes == ref.parameterTypes }
+            val code = method.instructions.toList()
+            for (i in code.indices.reversed()) {
+                if ((code[i] as? WideLiteralInstruction)?.wideLiteral !in defaults) continue
+                val reg = (code[i] as OneRegisterInstruction).registerA
+                method.addInstructions(i + 1, "invoke-static/range {v$reg .. v${reg + 1}}, $SYSTEM_PALETTE->materialDefaultColor(J)J\nmove-result-wide v$reg")
+            }
+            println("[ReTwitch] Material fallback accents: $ref")
+        } catch (e: Exception) {
+            println("[ReTwitch] Material fallback accents skipped: $e")
+        }
+        try {
             val swatches = setOf(0xff9147ffL, 0xff18181bL, 0xffefeff1L, 0xfff7262dL)
             val ramps = mutableListOf<String>()
             classDefForEach { c ->

@@ -148,6 +148,21 @@ public final class PlayerSettings {
         prefs(context).edit().putInt("clip_height", height).apply();
     }
 
+    static int miniWidthPermille() {
+        try {
+            int value = getInt("mini_width_permille", 0);
+            return value == -1 || value > 0 && value <= 1000 ? value : 0;
+        } catch (ClassCastException invalidBackup) { return 0; }
+    }
+
+    static void setMiniWidthPermille(Context context, int value) {
+        if (value > 0 && value <= 1000) prefs(context).edit().putInt("mini_width_permille", value).apply();
+    }
+
+    static void resetMiniWidth(Context context) {
+        prefs(context).edit().putInt("mini_width_permille", -1).apply();
+    }
+
     private static int getInt(String key, int fallback) {
         Context context = AppContext.get();
         return context == null ? fallback : prefs(context).getInt(key, fallback);

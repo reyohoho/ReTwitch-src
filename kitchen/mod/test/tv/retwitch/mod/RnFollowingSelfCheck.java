@@ -29,6 +29,15 @@ public final class RnFollowingSelfCheck {
         assert !LandingTabHook.clippedFeed(1080, 2000, 1078, 1940, 8, 84);
         assert !LandingTabHook.clippedFeed(590, 960, 590, 960, 8, 84);
         assert !LandingTabHook.clippedFeed(1080, 2000, 0, 0, 8, 84);
+        // PiP's 598px pages left a 1794px content box; Live stopped at scrollX=714 instead of 1080.
+        assert LandingTabHook.shortPager(1080, 1794, 3, 12);
+        assert !LandingTabHook.shortPager(1080, 3240, 3, 12);
+        assert !LandingTabHook.shortPager(1080, 3222, 3, 12); // rounding/insets, not the PiP viewport
+        assert !LandingTabHook.shortPager(598, 1794, 3, 12); // inside PiP
+        assert !LandingTabHook.shortPager(590, 1770, 3, 12); // split screen
+        assert !LandingTabHook.shortPager(0, 1794, 3, 12);
+        assert !LandingTabHook.shortPager(1080, 0, 3, 12);
+        assert !LandingTabHook.shortPager(1080, 1080, 1, 12);
         // Nothing of ours: the same instance, not reparsed.
         String other = "{\"data\":{\"user\":{\"follows\":{\"edges\":[{\"cursor\":\"a\"}]}}}}";
         assert RnFollowingHook.strip(other, true, true, true, true) == other;
