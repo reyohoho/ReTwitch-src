@@ -245,10 +245,10 @@ public final class Toggles {
                     "The chat shows under the notice, the stream plays anonymously").asNew("0.4.18-alpha");
     public static final Toggle VOD_START_BEGINNING = new Toggle("vod_start_beginning", "Растущий VOD с начала",
             "Growing VODs from the start", false)
-            .about("Непросмотренная запись идущего эфира открывается с начала",
-                    "An unwatched recording of an ongoing stream opens at the beginning")
-            .compare("Запись идущего эфира открывается у прямого эфира", "Непросмотренная запись начинается с 0:00",
-                    "The recording opens near the live edge", "An unwatched recording starts at 0:00")
+            .about("Непросмотренный архив открывается с начала, и перемотка к 0:00 возвращает туда же",
+                    "Unwatched archives open at the beginning, and seeking to 0:00 returns there")
+            .compare("Запись открывается или перематывается к прямому эфиру", "Запись начинается с 0:00",
+                    "The recording opens or seeks near the live edge", "The recording starts at 0:00")
             .note("Сохранённое место просмотра и время в ссылке не меняются",
                     "Saved viewing positions and timestamps in links are unchanged")
             .asNew("0.5.57-beta");
@@ -576,23 +576,25 @@ public final class Toggles {
     /** Player metadata, theatre overlay and One Chat; the chat header strip is ChatHeaderSetting. */
     public static final Toggle HIDE_FOLLOW_SUB = new Toggle("hide_follow_sub", "Отслеживать и Подписаться", "Follow and Subscribe", false)
             .look(SettingsPreview.PLAYER, SettingsPreview.P_FOLLOW);
-    public static final Toggle HIDE_UNFOLLOW = new Toggle("hide_unfollow", "Перестать отслеживать", "Unfollow", false)
+    public static final Toggle HIDE_UNFOLLOW = new Toggle("hide_unfollow", "Перестать отслеживать", "Unfollow", true)
             .about("В плеере и на странице канала",
                     "In the player and on the channel page")
             .look(SettingsPreview.PLAYER, SettingsPreview.P_UNFOLLOW);
     /** The channel page's action row (UiHider.applyUnfollow); Unfollow is HIDE_UNFOLLOW. */
-    public static final Toggle HIDE_PROFILE_FOLLOW = new Toggle("hide_profile_follow", "Отслеживать", "Follow", false)
+    public static final Toggle HIDE_PROFILE_FOLLOW = new Toggle("hide_profile_follow", "Отслеживать", "Follow", true)
             .about("Кнопка на странице канала, пока вы его не отслеживаете", "The channel page's button while you don't follow it")
             .compare("Под описанием канала кнопки «Отслеживать» и «Подписаться»", "Без «Отслеживать», «Подписаться» на всю ширину",
                     "Under the channel's description: Follow and Subscribe", "No Follow, Subscribe takes the full width")
             .asNew("0.5.22-beta");
-    public static final Toggle HIDE_PROFILE_SUBSCRIBE = new Toggle("hide_profile_subscribe", "Подписаться", "Subscribe", false)
+    public static final Toggle HIDE_PROFILE_SUBSCRIBE = new Toggle("hide_profile_subscribe", "Подписаться", "Subscribe", true)
             .about("Кнопка на странице канала", "The channel page's button")
+            .note("На RN-странице также скрывает кнопку Subscribed", "On the RN page, this also hides the Subscribed button")
             .compare("Под описанием канала кнопка «Подписаться»", "Кнопки нет",
                     "Under the channel's description: Subscribe", "No button")
             .asNew("0.5.22-beta");
     public static final Toggle HIDE_PROFILE_GIFT = new Toggle("hide_profile_gift", "Сделать подарок", "Gift A Sub", false)
             .about("Кнопка на странице канала, если вы уже подписаны", "The channel page's button once you're subscribed")
+            .note("Только нативная страница: в RN нет отдельной кнопки подарка", "Native page only: RN has no separate gift button")
             .compare("Под описанием канала кнопка «Сделать подарок»", "Кнопки нет",
                     "Under the channel's description: Gift A Sub", "No button")
             .asNew("0.5.22-beta");
@@ -609,6 +611,18 @@ public final class Toggles {
             .compare("Над баннером кнопки настроек и редактирования", "Над баннером только настройки",
                     "Settings and Edit Profile above the banner", "Only Settings above the banner")
             .asNew("0.5.48-beta");
+    public static final Toggle HIDE_PROFILE_BACK = new Toggle("hide_profile_back", "Кнопка «Назад»", "Back button", true)
+            .about("Стрелка в левом верхнем углу страницы канала", "The arrow at the top left of the channel page")
+            .note("Только RN-страница. Вернуться можно системной кнопкой или жестом Android «Назад»",
+                    "RN page only. You can still use Android's Back button or gesture")
+            .look(SettingsPreview.PROFILE, SettingsPreview.PR_BACK)
+            .asNew("0.5.58-beta");
+    public static final Toggle HIDE_PROFILE_MENU = new Toggle("hide_profile_menu", "Меню канала", "Channel menu", true)
+            .about("Кнопка ⋮ в правом верхнем углу страницы канала", "The three-dot button at the top right of the channel page")
+            .note("Только RN-страница. Кнопка настроек в своём профиле остаётся",
+                    "RN page only. The settings button on your own profile stays")
+            .look(SettingsPreview.PROFILE, SettingsPreview.PR_MENU)
+            .asNew("0.5.58-beta");
     /** Shelves of the channel page's Home tab (React Native, RnScript). */
     public static final Toggle HIDE_PROFILE_RECAPS = new Toggle("hide_profile_recaps", "Записи эфиров", "Stream recaps", true)
             .about("Полка последних записей трансляций на главной вкладке канала", "The latest stream recaps shelf on the channel's Home tab")

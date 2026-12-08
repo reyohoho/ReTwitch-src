@@ -32,7 +32,7 @@ import java.util.Locale;
 final class SettingsPreview extends View {
 
     static final int PLAYER = 1, CHAT = 2, HEADER = 3, BANNERS = 4, INPUT = 5, HOME = 6, PICKER = 7, VODS = 8,
-            MENU = 9, VERTICAL = 10;
+            MENU = 9, VERTICAL = 10, PROFILE = 11;
 
     static final long P_CAST = 1L, P_SHARE = 1L << 1, P_CLIP = 1L << 2, P_FULLSCREEN = 1L << 3, P_FOLLOW = 1L << 4,
             P_UNFOLLOW = 1L << 5, P_MATURE = 1L << 6, P_MODE_POPUP = 1L << 7, P_RELOAD = 1L << 8, P_TIMER = 1L << 9,
@@ -81,6 +81,8 @@ final class SettingsPreview extends View {
     static final long M_COPY_SEND = 1L, M_HISTORY = 1L << 1, M_LINK = 1L << 2, M_MOD = 1L << 3;
 
     static final long W_BUTTONS = 1L, W_PANEL = 1L << 1;
+
+    static final long PR_BACK = 1L, PR_MENU = 1L << 1;
 
     /** Slots of {@link #values}: what a pick-one option or a slider feeds into the scene. */
     static final int VALUE_TIME = 0, VALUE_NAME = 1, VALUE_FONT = 2, VALUE_DELETED = 3, VALUE_EMOTE = 4,
@@ -169,6 +171,7 @@ final class SettingsPreview extends View {
             case VODS:
                 return 176;
             case MENU:
+            case PROFILE:
                 return 180;
             default:
                 return Math.max(dryHeight(state), dryHeight(state ^ focus));
@@ -239,6 +242,9 @@ final class SettingsPreview extends View {
                 break;
             case VERTICAL:
                 vertical();
+                break;
+            case PROFILE:
+                profile();
                 break;
             default:
                 menu();
@@ -1787,6 +1793,26 @@ final class SettingsPreview extends View {
             outline(131, y + 22, width + 6, 19, 5, false);
         }
         y += 71;
+    }
+
+    // ---- channel profile ----
+
+    private void profile() {
+        box(0, 0, 320, 180, 0, colors.bg);
+        gradient(0, 0, 320, 88, 0, false, 0xFF772CE8, 0xFF3D2370);
+        if (hides(PR_BACK, 12, 12, 28, 28, 14)) {
+            box(12, 12, 28, 28, 14, 0x88000000);
+            icon("ic_arrow_left", 16, 16, 20, WHITE);
+        }
+        if (hides(PR_MENU, 280, 12, 28, 28, 14)) {
+            box(280, 12, 28, 28, 14, 0x88000000);
+            icon("ic_more_vertical", 284, 16, 20, WHITE);
+        }
+        circle(46, 96, 24, colors.accent);
+        label("zefir", 82, 110, 18, colors.fg, true);
+        label(t("Страница канала", "Channel page"), 16, 146, 13, colors.dim, false);
+        box(16, 158, 214, 5, 2, colors.line);
+        box(16, 170, 156, 5, 2, colors.line);
     }
 
     // ---- menus ----

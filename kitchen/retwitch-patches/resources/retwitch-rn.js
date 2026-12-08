@@ -3,7 +3,7 @@
 (function (global) {
     'use strict';
     var config = global.__retwitchRn;
-    var React, RN, core, icons, host, numbers, define, openChannel, contentReady = false;
+    var React, RN, core, icons, host, numbers, define, openChannel, scrollGuard, contentReady = false;
     var fav = !!config.favorites;
     var hiddenClipButtons = config.hiddenClipButtons, homeClipsContext;
     var targets = {FollowingOfflineChannels: !!config.offlineSort, createSpadeReporter: !!config.privateViewEvents,
@@ -11,7 +11,7 @@
         FeedStreamItem: config.compactLive, FeedAdItem: config.compactLive, RecapsShelfHeader: config.hideFollowedShelf,
         FeedShelfContainer: config.hideClipsShelf, FollowingTab: !!config.friends || fav, FollowingCategories: !!config.friends,
         useFollowingTabData: fav || config.hideLiveEmpty, FollowingLiveHeader: fav, FollowingLiveSortMenu: config.hideLiveSort, TrackedFollowingChannelRow: fav, FollowingChannelMenu: fav,
-        ChannelProfileOverflowMenu: fav, FollowingRowTags: config.hideTags,
+        ChannelProfileOverflowMenu: fav || config.hideProfileMenu, FollowingRowTags: config.hideTags,
         StoriesEmptyState: config.hideStoriesEmpty, useStoriesShelf: config.hideStoriesEmpty || config.hideStories,
         FollowingChannelRow: config.previewSize > 0 || config.categoryTap || config.hideCategory,
         CustomTabIndicator: config.tabIndicator,
@@ -19,11 +19,12 @@
         CollapsedStoriesIcons: config.hideStories || config.hideStoriesEmpty, FeedTabsRow: config.hideTabs || config.liveToTop,
         FeedTabList: config.liveToTop,
         ClipsFeedPage: !!hiddenClipButtons, FeedClipItem: !!hiddenClipButtons,
-        IconButton: config.hideLiveMute || config.hideLiveMore, FeedFollowButton: config.hideLiveFollow,
+        IconButton: config.hideLiveMute || config.hideLiveMore || config.hideProfileBack, FeedFollowButton: config.hideLiveFollow,
         HomeTabsPager: config.noHomeSwipe,
         FreeScrollCellRenderer: config.compactLive, useFeedData: config.compactLive, ChannelProfileRecapsShelf: config.hideProfileRecaps,
         ChannelProfileClipShelf: config.hideProfileClips || config.hideProfileUserClips,
-        ChannelProfileHomeShelf: config.hideProfileCategories || config.hideProfileStreamers,
+        ChannelProfileHomeShelf: true,
+        ChannelProfileHeader: config.hideProfileFollow || config.hideUnfollow || config.hideProfileSubscribe,
         ChannelProfileTrackedShelf: config.hideProfileRecaps || config.hideProfileClips || config.hideProfileUserClips};
     var liveListRef = null;
     var FRIENDS_SHOWN = 5;
@@ -707,6 +708,58 @@
         divider: {height: 1, marginTop: 6, marginBottom: 2, backgroundColor: '#2f2f35'}
     };
 
+    function profileActions(row) {
+        var kids = row && row.props && row.props.children;
+        if (!Array.isArray(kids) || kids.length !== 3) return row;
+        var follow = kids[0], sub = kids[1];
+        var button = follow && follow.props && follow.props.children;
+        if (!button || !button.props || button.props.testID !== 'channel-profile-follow-button') return row;
+        if (sub && (!sub.props || !sub.props.children || !sub.props.children.props || sub.props.children.props.testID !== 'channel-profile-subscribe-button')) return row;
+        var hideFollow = button.props.following ? config.hideUnfollow : config.hideProfileFollow;
+        var hideSub = !!sub && config.hideProfileSubscribe;
+        if (!hideFollow && !hideSub) return row;
+        if (hideFollow && (!sub || hideSub)) return kids[2] || null;
+        if (hideSub) follow = React.cloneElement(follow, {style: [follow.props.style, {maxWidth: '100%'}]});
+        return React.cloneElement(row, {children: [hideFollow ? null : follow, hideSub ? null : sub, kids[2]]});
+    }
+
+    // OtherProfileActions is private; only the exported header exposes its element. Keep its wrapper type stable.
+    function profileHeader(original) {
+        var actionType, filteredActions;
+        return function (props) {
+            var tree = original(props);
+            if (!tree || !tree.props || tree.props.testID !== 'channel-profile-header-other') return tree;
+            var outer = tree.props.children;
+            var details = Array.isArray(outer) && outer[1];
+            var kids = details && details.props && details.props.children;
+            var action = Array.isArray(kids) && kids[kids.length - 1];
+            if (!action || !action.props || action.props.profile !== props.profile || typeof action.type !== 'function') return tree;
+            if (actionType !== action.type) {
+                actionType = action.type;
+                filteredActions = (function (render) {
+                    return function (p) { return profileActions(render(p)); };
+                })(actionType);
+            }
+            var next = kids.slice();
+            next[next.length - 1] = React.createElement(filteredActions, Object.assign({}, action.props, {key: action.key}));
+            var nextOuter = outer.slice();
+            nextOuter[1] = React.cloneElement(details, {children: next});
+            return React.cloneElement(tree, {children: nextOuter});
+        };
+    }
+
+    // The profile's horizontal panel pager otherwise takes the shelf's sideways gestures.
+    function profileShelf(tree) {
+        if (!scrollGuard || !tree || !tree.props || !Array.isArray(tree.props.children)) return tree;
+        var kids = tree.props.children, changed = false;
+        var next = kids.map(function (child) {
+            if (!child || !child.props || child.props.horizontal !== true) return child;
+            changed = true;
+            return React.createElement(scrollGuard, {key: child.key, forwardEdgeSwipes: false}, child);
+        });
+        return changed ? React.cloneElement(tree, {children: next}) : tree;
+    }
+
     // A channel page shelf the viewer hid: test(props) says when. The tracked shelf around it asks the same.
     function hiddenShelf(original, test) {
         var wrapped = function (props) { return test(props) ? null : React.createElement(original, props); };
@@ -1012,6 +1065,7 @@
         // so its hooks are this component's, like FollowingChannelMenu.
         ChannelProfileOverflowMenu: function (original) {
             return function (props) {
+                if (config.hideProfileMenu) return null;
                 useFavorites();
                 var menu = original(props), p = props.profile;
                 if (!overflowItem || !stars.on || !stars.off || !React.isValidElement(menu) || !p || p.id == null) return menu;
@@ -1049,11 +1103,12 @@
                 return React.createElement(props.freeScroll === true ? Row : original, props);
             }, original.compare);
         },
-        // Both layouts of FeedStreamItem use these IDs. Clip cards, ads and theatre controls have distinct prefixes.
+        // Exact profile Back ID; feed prefixes do not match clip cards, ads or theatre controls.
         IconButton: function (original) {
             return function (props) {
                 var id = props.testID;
-                if (typeof id === 'string' && ((config.hideLiveMute && id.indexOf('feed-mute-') === 0) ||
+                if (typeof id === 'string' && ((config.hideProfileBack && id === 'channel-profile-back-button') ||
+                        (config.hideLiveMute && id.indexOf('feed-mute-') === 0) ||
                         (config.hideLiveMore && id.indexOf('feed-more-') === 0))) return null;
                 return React.createElement(original, props);
             };
@@ -1186,12 +1241,13 @@
                 return props.kind === 'featured' ? !!config.hideProfileClips : props.kind === 'curated' && !!config.hideProfileUserClips;
             });
         },
+        ChannelProfileHeader: profileHeader,
         // "<name>'s Streams by Category" and "<name> Suggests These Streamers" (or "Other <team> Channels").
         ChannelProfileHomeShelf: function (original) {
             return function (props) {
                 if (config.hideProfileCategories && props.testID === 'channel-profile-home-categories'
                     || config.hideProfileStreamers && props.testID === 'channel-profile-home-streamers') return null;
-                return React.createElement(original, props);
+                return profileShelf(original(props));
             };
         },
         // Recaps and clips sit in one of these: an empty one would keep its slot in the page's gap. Its children is a
@@ -1313,6 +1369,10 @@
 
     function scan(exports) {
         if (exports === null || (typeof exports !== 'object' && typeof exports !== 'function')) return;
+        if (!scrollGuard) {
+            var guard = Object.getOwnPropertyDescriptor(exports, 'NestedHorizontalScrollGuard');
+            if (guard && guard.value) scrollGuard = guard.value;
+        }
         if ((wallpaper || blackBackground) && 'commonColors' in exports && 'overlayTheme' in exports && exports.darkTheme && exports.lightTheme
                 && exports.darkTheme.colors && exports.lightTheme.colors) {
             try {
@@ -1374,7 +1434,7 @@
         else Object.keys(targets).forEach(function (name) {
             if (targets[name] && name in exports) {
                 // A barrel can expose these buttons via a read-only getter. Patch the component's defining module.
-                if ((name === 'FollowingOfflineChannels' || name === 'FollowingLiveSortMenu' || name === 'IconButton' || name === 'FeedFollowButton' || name === 'ClipsFeedPage' || name === 'FeedClipItem' || name === 'createSpadeReporter' ||
+                if ((name === 'ChannelProfileOverflowMenu' || name === 'ChannelProfileHeader' || name === 'ChannelProfileHomeShelf' || name === 'FollowingOfflineChannels' || name === 'FollowingLiveSortMenu' || name === 'IconButton' || name === 'FeedFollowButton' || name === 'ClipsFeedPage' || name === 'FeedClipItem' || name === 'createSpadeReporter' ||
                         name === 'resolveLiveUrl' || name === 'resolveLiveUrlSync' || name === 'signClipRenditionUrl') &&
                         !(Object.getOwnPropertyDescriptor(exports, name) || {}).writable) return;
                 targets[name] = false;

@@ -244,6 +244,38 @@ val retwitchVodPlayerPatch = bytecodePatch(
             println("[ReTwitch] ongoing VOD start: ${ref(mapper)}, ${owner.type}->${load.name}")
         }
 
+        vodPart("manual ongoing VOD start") {
+            val vod = "Ltv/twitch/android/models/videos/VodModel;"
+            val presenter = methods.single { "Should not be called from VodPlayerPresenter" in it.vodStrings() }
+            val owner = mutableClassDefBy(presenter.definingClass)
+            val executor = owner.methods.single { method ->
+                method.returnType == "V" && method.parameterTypes.size == 2 &&
+                    method.parameterTypes[0].toString() == "I" && method.instructions.any { ins ->
+                        val ref = (ins as? ReferenceInstruction)?.reference as? MethodReference
+                        ins.opcode == Opcode.INVOKE_SUPER && ref?.returnType == "V" &&
+                            ref.parameterTypes.map(Any::toString) == method.parameterTypes.map(Any::toString)
+                    }
+            }
+            val trigger = executor.parameterTypes[1].toString()
+            check(mutableClassDefBy(trigger).fields.map { it.name }.containsAll(listOf("SEEKBAR", "SEEK_MODAL", "UNSPECIFIED")))
+            val model = owner.fields.single { it.type == vod }
+            val bridge = ImmutableMethod(owner.type, "retwitchVodSeek",
+                listOf(ImmutableMethodParameter("I", null, null), ImmutableMethodParameter(trigger, null, null)), "I",
+                AccessFlags.PUBLIC.value or AccessFlags.SYNTHETIC.value, null, null, MutableMethodImplementation(4)).toMutable()
+            bridge.addInstructions(0, """
+                iget-object v0, p0, ${owner.type}->${model.name}:$vod
+                invoke-static {v0, p1, p2}, Ltv/retwitch/mod/VodStart;->manualMillis(Ljava/lang/Object;ILjava/lang/Object;)I
+                move-result p1
+                return p1
+            """.trimIndent())
+            owner.methods.add(bridge)
+            executor.addInstructions(0, """
+                invoke-virtual/range {p0 .. p2}, ${owner.type}->retwitchVodSeek(I$trigger)I
+                move-result p1
+            """.trimIndent())
+            println("[ReTwitch] manual ongoing VOD start: ${owner.type}->${executor.name}")
+        }
+
         vodPart("seek buttons") {
             // `const vN, -10|30` right before `Integer.valueOf(vN)`: the per-tap seconds.
             fun sites(code: List<com.android.tools.smali.dexlib2.iface.instruction.Instruction>) = code.indices.filter { i ->

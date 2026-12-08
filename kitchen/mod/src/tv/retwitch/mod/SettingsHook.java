@@ -897,6 +897,8 @@ public final class SettingsHook {
         s.toggle(Toggles.HIDE_PROFILE_GIFT);
         s.toggle(Toggles.HIDE_PROFILE_STREAM_MANAGER);
         s.toggle(Toggles.HIDE_PROFILE_EDIT);
+        s.toggle(Toggles.HIDE_PROFILE_BACK);
+        s.toggle(Toggles.HIDE_PROFILE_MENU);
         s.toggle(Toggles.HIDE_VIDEO_CARD_MENU);
         s.section(t("Скрыть разделы канала", "Hide channel sections"));
         s.toggle(Toggles.HIDE_PROFILE_RECAPS);

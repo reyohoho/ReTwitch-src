@@ -1,7 +1,9 @@
 package tv.retwitch.mod;
 
+import android.app.Activity;
 import android.content.Context;
 import android.util.Log;
+import android.widget.Toast;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -12,10 +14,7 @@ import java.util.Locale;
 
 import org.json.JSONObject;
 
-/**
- * Evaluates {@code assets/retwitch-rn.js} ahead of Twitch's bundle. The script is only loaded while
- * something in it is on, so with the toggles off React Native runs untouched.
- */
+/** Evaluates {@code assets/retwitch-rn.js} ahead of Twitch's bundle, including always-on RN fixes. */
 public final class RnScript {
 
     private static final String TAG = "RnScript";
@@ -41,6 +40,33 @@ public final class RnScript {
             }
         }
         return colours;
+    }
+
+    private static void profileBackFailed(Activity activity, Throwable t) {
+        Log.w(TAG, "profile back failed", t);
+        CrashReporter.report(TAG, "profile back failed", t);
+        try {
+            Context context = activity != null ? activity : AppContext.get();
+            if (context != null) Toast.makeText(context, Strings.pick("Не удалось вернуться назад", "Couldn't go back"), Toast.LENGTH_SHORT).show();
+        } catch (Throwable ignored) {
+            // Reporting must not crash the caller if the activity is already gone.
+        }
+    }
+
+    /** Missing from Twitch 31.9's RN profile host; use the same native back path as the system button. */
+    public static void dismissProfile(Activity activity) {
+        try {
+            if (activity == null) return;
+            activity.runOnUiThread(() -> {
+                try {
+                    if (!activity.isFinishing() && !activity.isDestroyed()) activity.onBackPressed();
+                } catch (Throwable t) {
+                    profileBackFailed(activity, t);
+                }
+            });
+        } catch (Throwable t) {
+            profileBackFailed(activity, t);
+        }
     }
 
     /** Called at the start of {@code ReactInstance.loadJSBundle}. */
@@ -79,13 +105,9 @@ public final class RnScript {
             boolean profileUserClips = Toggles.on(Toggles.HIDE_PROFILE_USER_CLIPS);
             boolean profileCategories = Toggles.on(Toggles.HIDE_PROFILE_CATEGORIES);
             boolean profileStreamers = Toggles.on(Toggles.HIDE_PROFILE_STREAMERS);
-            if (offlineSort == null && !PrivateViewing.ENABLED && wallpaper == null && !SystemPalette.black() && !compactLive && !hideFollowedShelf && !hideClipsShelf && !hideStoriesEmpty && !hideLiveEmpty && !hideTags && !friends
-                    && !hideCategory && !categoryTap && !noHomeSwipe && !hideLiveSort && !hideLiveMute && !hideLiveMore && !hideLiveFollow && clipButtons.length() == 0
-                    && previewSize == 0
-                    && !tabIndicator && !hideStories && !hideTabs && !liveToTop && !favorites && !uptime
-                    && !profileRecaps && !profileClips && !profileUserClips && !profileCategories && !profileStreamers) {
-                return;
-            }
+            boolean profileFollow = Toggles.on(Toggles.HIDE_PROFILE_FOLLOW);
+            boolean unfollow = Toggles.on(Toggles.HIDE_UNFOLLOW);
+            boolean profileSubscribe = Toggles.on(Toggles.HIDE_PROFILE_SUBSCRIBE);
             JSONObject config = new JSONObject()
                     .put("offlineSort", offlineSort)
                     .put("wallpaper", wallpaper)
@@ -117,6 +139,11 @@ public final class RnScript {
                     .put("hideProfileUserClips", profileUserClips)
                     .put("hideProfileCategories", profileCategories)
                     .put("hideProfileStreamers", profileStreamers)
+                    .put("hideProfileFollow", profileFollow)
+                    .put("hideUnfollow", unfollow)
+                    .put("hideProfileSubscribe", profileSubscribe)
+                    .put("hideProfileBack", Toggles.on(Toggles.HIDE_PROFILE_BACK))
+                    .put("hideProfileMenu", Toggles.on(Toggles.HIDE_PROFILE_MENU))
                     .put("friends", friends ? me : "")
                     .put("favorites", favorites ? FavoriteChannels.list() : null)
                     .put("favoritesCollapsed", favorites && FavoriteChannels.collapsed())

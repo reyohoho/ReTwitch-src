@@ -13,6 +13,17 @@ import android.text.TextUtils;
 public final class Changelog {
 
     private static final String[][] ENTRIES = {
+            {"0.5.58-beta",
+                    "На RN-странице канала работают настройки скрытия кнопок «Отслеживать» и «Подписаться»\n"
+                            + "Исправлено падение при нажатии верхней стрелки «Назад» на RN-странице канала\n"
+                            + "С включённым стартом растущего VOD с начала ползунок и переход ко времени позволяют вернуться к 0:00\n"
+                            + "Исправлена горизонтальная прокрутка полок на RN-странице канала\n"
+                            + "На RN-странице канала можно отдельно скрыть верхние кнопки «Назад» и меню",
+                    "Follow and Subscribe hiding settings now work on RN channel pages\n"
+                            + "Fixed a crash when tapping the top Back arrow on an RN channel page\n"
+                            + "With Growing VODs from the start enabled, the slider and Skip to time can seek back to 0:00\n"
+                            + "Fixed horizontal shelf scrolling on RN channel pages\n"
+                            + "The top Back and menu buttons can be hidden separately on RN channel pages"},
             {"0.5.57-beta",
                     "Фильтр досмотренных видео учитывает небольшой остаток у конца, который Twitch мог не сохранить\n"
                             + "Непросмотренные записи идущих трансляций можно начинать с начала, не меняя продолжение просмотренных\n"
