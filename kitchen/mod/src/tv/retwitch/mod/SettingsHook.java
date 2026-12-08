@@ -509,6 +509,7 @@ public final class SettingsHook {
         s.toggle(Toggles.VOD_ABSOLUTE_DATES);
         s.toggle(Toggles.VOD_CATEGORY_FILTER);
         s.section(t("Просмотр", "Watching"));
+        s.toggle(Toggles.VOD_START_BEGINNING);
         s.toggle(Toggles.SUB_VODS);
         s.toggle(Toggles.NO_AUTOPLAY);
         s.toggle(Toggles.SKIP_UP_NEXT);
@@ -736,6 +737,7 @@ public final class SettingsHook {
                 .toggle(t("Собирать баллы канала", "Claim channel points"), t("Нажимает на сундук за вас", "Taps the chest for you"),
                         ChatSettings.isAutoClaimEnabled(), true, on -> ChatSettings.setAutoClaimEnabled(c, on));
         s.toggle(Toggles.REWARD_STATUS);
+        s.toggle(Toggles.PREDICTION_ALL_IN);
         s.toggle(Toggles.COPY_SEND);
         s.toggle(Toggles.USER_HISTORY);
         s.toggle(Toggles.ROBOTTY_HISTORY);

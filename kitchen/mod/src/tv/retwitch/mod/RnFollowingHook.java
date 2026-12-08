@@ -82,9 +82,9 @@ public final class RnFollowingHook {
         return -1;
     }
 
-    /** Watched to the end: the saved place reached the length, not a second before. */
+    /** Twitch can save a finished VOD a little short of its reported duration. */
     static boolean finished(long length, long position) {
-        return length > 0 && position >= length;
+        return length > 0 && position >= length - Math.min(30L, length / 100L);
     }
 
     /** Ask for replacements when some of Following's five recent videos are finished (#81). */

@@ -109,9 +109,22 @@ public final class RnFollowingSelfCheck {
         assert widened.getJSONObject(0).getString("query").contains("viewedVideos(first: 10)");
         assert widened.getJSONObject(1).getString("query").contains("viewedVideos(first: 5)");
         assert RnFollowingHook.withMoreViewed(more) == more;
+        // #167: at most 30 seconds, and never more than 1% of the VOD's length.
+        assert RnFollowingHook.finished(7870, 7840);
+        assert !RnFollowingHook.finished(7870, 7839);
+        assert RnFollowingHook.finished(3600, 3599);
+        assert RnFollowingHook.finished(1000, 990);
+        assert !RnFollowingHook.finished(1000, 989);
+        assert RnFollowingHook.finished(99, 99);
+        assert !RnFollowingHook.finished(99, 98);
+        assert !RnFollowingHook.finished(0, 0);
+        assert !RnFollowingHook.finished(-1, 50);
+        assert !RnFollowingHook.finished(7870, -1);
+        assert !RnFollowingHook.finished(7870, 0);
+        assert RnFollowingHook.finished(7870, 8000);
         String viewed = "{\"data\":{\"user\":{\"followedLiveUsers\":{\"edges\":[]},\"viewedVideos\":{\"edges\":["
-                + "{\"node\":{\"id\":\"done\",\"lengthSeconds\":3600,\"self\":{\"viewingHistory\":{\"position\":3600}}}},"
-                + "{\"node\":{\"id\":\"almost\",\"lengthSeconds\":3600,\"self\":{\"viewingHistory\":{\"position\":3599}}}},"
+                + "{\"node\":{\"id\":\"done\",\"lengthSeconds\":3600,\"self\":{\"viewingHistory\":{\"position\":3570}}}},"
+                + "{\"node\":{\"id\":\"almost\",\"lengthSeconds\":3600,\"self\":{\"viewingHistory\":{\"position\":3569}}}},"
                 + "{\"node\":{\"id\":\"next\",\"lengthSeconds\":3600,\"self\":{\"viewingHistory\":{\"position\":10}}}}]}}}}";
         JSONArray left = user(RnFollowingHook.strip(viewed, false, false, false, false, true))
                 .getJSONObject("viewedVideos").getJSONArray("edges");

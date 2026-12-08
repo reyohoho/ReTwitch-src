@@ -243,6 +243,15 @@ public final class Toggles {
                     "Чат виден под плашкой, стрим идёт анонимно",
                     "A notice covers the chat, and the stream won't play if the channel forbids it",
                     "The chat shows under the notice, the stream plays anonymously").asNew("0.4.18-alpha");
+    public static final Toggle VOD_START_BEGINNING = new Toggle("vod_start_beginning", "Растущий VOD с начала",
+            "Growing VODs from the start", false)
+            .about("Непросмотренная запись идущего эфира открывается с начала",
+                    "An unwatched recording of an ongoing stream opens at the beginning")
+            .compare("Запись идущего эфира открывается у прямого эфира", "Непросмотренная запись начинается с 0:00",
+                    "The recording opens near the live edge", "An unwatched recording starts at 0:00")
+            .note("Сохранённое место просмотра и время в ссылке не меняются",
+                    "Saved viewing positions and timestamps in links are unchanged")
+            .asNew("0.5.57-beta");
     public static final Toggle NO_AUTOPLAY = new Toggle("no_autoplay", "Без автозапуска следующего", "No autoplay", false)
             .about("Не запускать следующую запись или клип после обратного отсчёта",
                     "Don't start the next VOD or clip after the countdown")
@@ -826,8 +835,8 @@ public final class Toggles {
             "Finished videos", true)
             .about("В «Продолжить просмотр» остаются недосмотренные видео",
                     "Continue Watching keeps unfinished videos")
-            .note("Досмотренным считается видео, где Twitch запомнил место на последней секунде. Хоть секунда до конца - видео остаётся",
-                    "A video counts as finished when Twitch saved its place at the last second. A second before the end, it stays")
+            .note("Видео считается досмотренным, если осталось не больше 30 секунд и не больше 1% его длительности",
+                    "A video counts as finished when at most 30 seconds and at most 1% of its length remain")
             .look(SettingsPreview.HOME, SettingsPreview.H_CONTINUE).asNew("0.5.39-beta");
     public static final Toggle HIDE_FOLLOWING_OFFLINE = new Toggle("hide_following_offline", "Каналы не в эфире", "Offline channels", true)
             .look(SettingsPreview.HOME, SettingsPreview.H_OFFLINE).asNew("0.4.11-alpha");
@@ -1321,6 +1330,16 @@ public final class Toggles {
             .note("Считаются сообщения канала, пришедшие по IRC: скрытые фильтрами тоже.",
                     "Counts the channel's messages as they come over IRC, filtered ones included.")
             .asNew("0.5.10-beta");
+
+    public static final Toggle PREDICTION_ALL_IN = new Toggle("prediction_all_in", "Ва-банк в прогнозе",
+            "All-in predictions", false)
+            .about("Кнопка максимальной ставки с подтверждением исхода и суммы",
+                    "A maximum-stake button with confirmation of the outcome and amount")
+            .compare("Сумму нужно вводить вручную", "Кнопка «Ва-банк» предлагает максимальную доступную ставку",
+                    "The amount must be typed manually", "All in offers the maximum available stake")
+            .note("Не больше остатка лимита 250 000 баллов на прогноз. Без подтверждения баллы не тратятся",
+                    "Up to the remaining 250,000-point limit per prediction. Points are not spent without confirmation")
+            .asNew("0.5.57-beta");
 
     public static final Toggle REWARD_STATUS = new Toggle("reward_status", "Кулдаун наград за баллы", "Reward cooldowns", false)
             .about("Таймер на иконке награды, ❌ если она закончилась",

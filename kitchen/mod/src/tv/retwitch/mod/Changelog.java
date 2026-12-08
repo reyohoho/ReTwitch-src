@@ -13,6 +13,13 @@ import android.text.TextUtils;
 public final class Changelog {
 
     private static final String[][] ENTRIES = {
+            {"0.5.57-beta",
+                    "Фильтр досмотренных видео учитывает небольшой остаток у конца, который Twitch мог не сохранить\n"
+                            + "Непросмотренные записи идущих трансляций можно начинать с начала, не меняя продолжение просмотренных\n"
+                            + "В прогнозах можно включить кнопку «Ва-банк» с обязательным подтверждением исхода и суммы",
+                    "The finished-video filter allows for a small gap at the end that Twitch may not have saved\n"
+                            + "Unwatched recordings of ongoing streams can start from the beginning without changing resume positions\n"
+                            + "Predictions can show an All in button with mandatory confirmation of the outcome and amount"},
             {"0.5.56-beta",
                     "Переход ко времени в видео учитывает цифры, введённые с клавиатуры, без дополнительного нажатия на поле",
                     "Skip to time now uses values typed with the keyboard without an extra tap on the input field"},

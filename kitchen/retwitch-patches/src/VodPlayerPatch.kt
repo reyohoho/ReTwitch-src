@@ -3,11 +3,19 @@ package tv.retwitch.patches
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.proxy.mutableTypes.MutableField.Companion.toMutable
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
+import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
+import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.immutable.ImmutableField
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -141,6 +149,99 @@ val retwitchVodPlayerPatch = bytecodePatch(
                 target.addInstructions(index, "invoke-virtual/range {v$reg .. v$reg}, $picker->clearFocus()V")
             }
             println("[ReTwitch] typed seek time: 3 pickers commit before Go")
+        }
+
+        vodPart("ongoing VOD start") {
+            val vod = "Ltv/twitch/android/models/videos/VodModel;"
+            fun ref(method: Method) = "${method.definingClass}->${method.name}(${method.parameterTypes.joinToString("")})${method.returnType}"
+            fun callAt(method: Method, index: Int) =
+                (method.implementation?.instructions?.elementAtOrNull(index) as? ReferenceInstruction)?.reference as? MethodReference
+            fun same(a: MethodReference, b: Method) = a.definingClass == b.definingClass &&
+                a.name == b.name && a.parameterTypes.map(Any::toString) == b.parameterTypes.map(Any::toString) && a.returnType == b.returnType
+            // The full native mapper has both broadcast.id and owner.stream.id in its existing fragment.
+            val mapper = methods.single { m ->
+                m.returnType == vod && m.parameterTypes.size == 1 &&
+                    m.implementation?.instructions?.any { ins ->
+                        val c = (ins as? ReferenceInstruction)?.reference as? MethodReference
+                        c?.definingClass == vod && c.name == "<init>" && c.parameterTypes.size > 20
+                    } == true
+            }
+            val fragment = mutableClassDefBy(mapper.parameterTypes.single().toString())
+            check(fragment.methods.any { "VodModelFragment(id=" in it.vodStrings() }) { "not a VOD model fragment" }
+            val history = methods.single { m ->
+                m.parameterTypes.map(Any::toString) == listOf(vod) && m.returnType == "Ljava/lang/Integer;" &&
+                    m.implementation?.instructions?.any { ins ->
+                        val c = (ins as? ReferenceInstruction)?.reference as? MethodReference
+                        c?.definingClass == vod && c.name == "getViewingHistoryPositionSec"
+                    } == true
+            }
+            // Only the initial no-timestamp branch: history, int/fallback, seconds->ms, boxed position, load.
+            val sites = methods.flatMap { m ->
+                val code = m.implementation?.instructions?.toList().orEmpty()
+                code.indices.filter { i ->
+                    val c = (code[i] as? ReferenceInstruction)?.reference as? MethodReference
+                    c != null && same(c, history) && code.getOrNull(i + 1)?.opcode == Opcode.MOVE_RESULT_OBJECT &&
+                        code.getOrNull(i + 2)?.opcode == Opcode.IF_EQZ &&
+                        code.getOrNull(i + 7)?.opcode == Opcode.INT_TO_LONG &&
+                        callAt(m, i + 8)?.let { it.definingClass == "Ljava/util/concurrent/TimeUnit;" && it.name == "toMillis" } == true &&
+                        callAt(m, i + 11)?.let { it.definingClass == "Ljava/lang/Integer;" && it.name == "valueOf" } == true &&
+                        callAt(m, i + 13)?.let { it.returnType == "V" && it.parameterTypes.size == 3 &&
+                            it.parameterTypes[1].toString() == "Ljava/lang/String;" &&
+                            it.parameterTypes[2].toString() == "Ljava/lang/Integer;" } == true
+                }.map { m to it }
+            }
+            val (initial, index) = sites.single()
+            val loadRef = callAt(initial, index + 13)!!
+            val load = mutableClassDefBy(loadRef.definingClass).methods.single { m -> same(loadRef, m) }
+            val owner = mutableClassDefBy(loadRef.definingClass)
+            val modelField = owner.fields.single { it.type == vod }
+            val loadCode = load.instructions.toList()
+            val stores = loadCode.indices.filter { i -> loadCode[i].opcode == Opcode.IPUT &&
+                loadCode.getOrNull(i - 1)?.opcode == Opcode.LONG_TO_INT &&
+                ((loadCode[i] as? ReferenceInstruction)?.reference as? FieldReference)?.let {
+                    it.type == "I" && it.definingClass != owner.type
+                } == true &&
+                ((loadCode.getOrNull(i + 1) as? ReferenceInstruction)?.reference as? FieldReference)?.type == vod }
+            val store = stores.single()
+            val positionStore = (loadCode[store] as ReferenceInstruction).reference as FieldReference
+            val storeRegisters = loadCode[store] as TwoRegisterInstruction
+            val positionReg = storeRegisters.registerA
+            val receiverReg = load.implementation!!.registerCount - load.parameterTypes.size - 1
+            check(receiverReg < 16 && positionReg < 16) { "initial position registers above v15" }
+            check(loadCode.take(store).none { it.opcode.setsRegister() &&
+                (it as? OneRegisterInstruction)?.registerA == receiverReg }) { "initial position receiver was overwritten" }
+            val mutableMapper = mutableOf(mapper)
+            val returns = mutableMapper.instructions.toList().indices.filter { mutableMapper.getInstruction(it).opcode == Opcode.RETURN_OBJECT }
+            check(mutableMapper.implementation!!.registerCount - 2 > 1) { "no mapper scratch registers" }
+            mutableClassDefBy(vod).instanceFields.add(ImmutableField(
+                vod, "retwitchOngoingBroadcast", "Z", AccessFlags.PUBLIC.value, null, null, null,
+            ).toMutable())
+            returns.sortedDescending().forEach { i ->
+                val result = (mutableMapper.getInstruction(i) as OneRegisterInstruction).registerA
+                val temp = if (result == 0) 1 else 0
+                check(result < 16) { "VOD mapper return above v15" }
+                mutableMapper.addInstructions(i, """
+                    move-object/from16 v$temp, p1
+                    invoke-static {v$result, v$temp}, Ltv/retwitch/mod/VodStart;->noteModel(Ljava/lang/Object;Ljava/lang/Object;)V
+                """.trimIndent())
+            }
+            val bridge = ImmutableMethod(owner.type, "retwitchVodStart",
+                listOf(ImmutableMethodParameter("I", null, null)), "I",
+                AccessFlags.PUBLIC.value or AccessFlags.SYNTHETIC.value, null, null, MutableMethodImplementation(3)).toMutable()
+            bridge.addInstructions(0, """
+                iget-object v0, p0, ${owner.type}->${modelField.name}:$vod
+                invoke-static {v0, p1}, Ltv/retwitch/mod/VodStart;->initialMillis(Ljava/lang/Object;I)I
+                move-result p1
+                return p1
+            """.trimIndent())
+            owner.methods.add(bridge)
+            // Replace the branch target itself: inserting before it would miss the explicit/resume branches.
+            load.replaceInstruction(store, "invoke-virtual {v$receiverReg, v$positionReg}, ${owner.type}->retwitchVodStart(I)I")
+            load.addInstructions(store + 1, """
+                move-result v$positionReg
+                iput v$positionReg, v${storeRegisters.registerB}, $positionStore
+            """.trimIndent())
+            println("[ReTwitch] ongoing VOD start: ${ref(mapper)}, ${owner.type}->${load.name}")
         }
 
         vodPart("seek buttons") {
