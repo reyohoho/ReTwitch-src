@@ -401,6 +401,20 @@ public final class Toggles {
             .about("Сдвигает чат записи относительно видео, своё для каждой",
                     "Shifts a VOD's chat against the video, per VOD")
             .look(SettingsPreview.PLAYER, SettingsPreview.P_CHAT_SYNC);
+    public static final Toggle VOD_UNMUTE = new Toggle("vod_unmute", "Анмут VOD", "Unmute VODs", false)
+            .about("Возвращает звук при просмотре и скачивании записей, если оригинал доступен.",
+                    "Restore audio when watching or downloading a VOD if the original is available.")
+            .look(SettingsPreview.PLAYER, SettingsPreview.P_VOD_UNMUTE)
+            .note("Заново откройте запись. Мод проверит заглушённые участки в фоне. Зелёным отмечены доступные оригиналы, красным — остальные.",
+                    "Reopen the VOD to check muted sections in the background. Green marks available originals. Other muted sections stay red.");
+
+    public static final Toggle VOD_MUTED_MARKS = new Toggle("vod_muted_marks", "Заглушённые участки VOD", "Muted VOD sections", false)
+            .about("Показывает красные участки на шкале даже при выключенном анмуте.",
+                    "Mark muted sections in red even when Unmute VODs is off.")
+            .look(SettingsPreview.PLAYER, SettingsPreview.P_VOD_MARKS)
+            .note("Заново откройте запись. Без анмута мод читает только метки плейлиста и не запрашивает оригиналы. С анмутом доступные участки станут зелёными.",
+                    "Reopen the VOD. With unmuting off, only playlist markers are used. With it on, available originals turn green.");
+
     /** Sub-only VODs without a sub, after TwitchNoSub (SubVodsPatch, ads/SubVods). */
     public static final Toggle SUB_VODS = new Toggle("sub_vods", "Записи для подписчиков", "Sub-only VODs", false)
             .about("Смотреть их без подписки",
@@ -1608,6 +1622,7 @@ public final class Toggles {
 
     static void set(Context context, Toggle toggle, boolean value) {
         prefs(context).edit().putBoolean(toggle.key, value).apply();
+        if (toggle == VOD_UNMUTE && !value) VodTimeline.stop();
         if (toggle == OFFLINE_SORT && !value) OfflineChannelSort.stop();
         if (toggle == SEARCH_HISTORY && !value) {
             SettingsSearchHistory.clear(context);
