@@ -13,6 +13,9 @@ import android.text.TextUtils;
 public final class Changelog {
 
     private static final String[][] ENTRIES = {
+            {"0.5.70-beta",
+                    "Анмут теперь работает и для записей для подписчиков, открытых через CDN. Убрано возможное падение при обновлении шкалы VOD без её идентификатора.",
+                    "Unmute now also works for sub-only VODs opened through the CDN. Fixed a possible crash when updating the timeline of a VOD without its id."},
             {"0.5.69-beta",
                     "В PiP звук больше не выключается при выключении экрана: используется настройка фонового аудио Twitch. По фиксу из ReSvaga.",
                     "Audio no longer stops in PiP when the screen turns off: Twitch's background audio setting is respected. Fix adapted from ReSvaga."},
