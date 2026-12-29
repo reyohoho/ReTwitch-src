@@ -13,6 +13,21 @@ import android.text.TextUtils;
 public final class Changelog {
 
     private static final String[][] ENTRIES = {
+            {"0.5.69-beta",
+                    "В PiP звук больше не выключается при выключении экрана: используется настройка фонового аудио Twitch. По фиксу из ReSvaga.",
+                    "Audio no longer stops in PiP when the screen turns off: Twitch's background audio setting is respected. Fix adapted from ReSvaga."},
+            {"0.5.68-beta",
+                    "Награды за баллы с исчерпанным личным лимитом на трансляцию помечаются крестом (спасибо @0ynn0 за PR #212).\n"
+                            + "Для VOD добавлены опции восстановления звука и метки заглушённых участков на шкале (спасибо @0ynn0 за PR #213).\n"
+                            + "Полоска кнопок плеера больше не наезжает на переключатель «Только чат» и «Только звук» (спасибо @0ynn0 за PR #215).",
+                    "Channel point rewards that reached your per-stream limit are marked with a cross (thanks to @0ynn0 for PR #212).\n"
+                            + "VODs gained optional audio restoration and muted section marks on the timeline (thanks to @0ynn0 for PR #213).\n"
+                            + "The player control strip no longer overlaps the Chat Only and Audio Only switch (thanks to @0ynn0 for PR #215)."},
+            {"0.5.67-beta",
+                    "Ссылки на каналы всегда проходят через нативный маршрут ReTwitch, включая холодный запуск. Выбор театра теперь пишется в лог блокировки рекламы.\n"
+                            + "После жеста в альбомный режим видео больше не уезжает под боковой чат: восстанавливается его связь с разделителем.",
+                    "Channel links always use ReTwitch's native route, including cold starts. The theatre choice is now written to the ad blocking log.\n"
+                            + "After a swipe to landscape, video no longer slides under the side chat: its connection to the divider is restored."},
             {"0.5.66-beta",
                     "Если при переходе по ссылке не удаётся прочитать настройки, ReTwitch открывает нативную страницу канала. В её офлайн-чате работают сторонние смайлы.\n"
                             + "В «Диагностика» > «Лог блокировки рекламы» теперь можно отследить смену каналов, выбор вида страницы, загрузку и отрисовку смайлов.",
